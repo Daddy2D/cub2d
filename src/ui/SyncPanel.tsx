@@ -1,15 +1,17 @@
 import { useState } from "react";
+import type { Project } from "../../shared/schema";
 import type { SyncClient } from "../sync/client";
 import type { SyncQueue } from "../sync/queue";
 
 export interface SyncPanelProps {
   queue: SyncQueue;
-  client: Pick<SyncClient, "upload">;
+  client: Pick<SyncClient, "upload" | "getProject">;
   token: string;
   onUploaded: (revision: number) => void;
+  onServerProject?: (project: Project) => void;
 }
 
-export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) {
+export function SyncPanel({ queue, client, token, onUploaded, onServerProject }: SyncPanelProps) {
   const [status, setStatus] = useState<"local" | "sending" | "synced" | "conflict" | "error">("local");
   const [pending, setPending] = useState(queue.pending());
   const [conflictRevision, setConflictRevision] = useState(0);
@@ -29,6 +31,20 @@ export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) 
       return;
     }
     setStatus(result.pending > 0 ? "error" : "synced");
+  };
+
+  const loadServer = async () => {
+    const project = queue.firstProject();
+    if (!project || !onServerProject) return;
+    try {
+      const result = await client.getProject(project.id, token);
+      onServerProject(result.project);
+      queue.removeFirst();
+      setPending(queue.pending());
+      setStatus("synced");
+    } catch {
+      setStatus("error");
+    }
   };
 
   const label = {
@@ -56,6 +72,9 @@ export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) 
             }}
           >
             Оставить локальную и повторить
+          </button>
+          <button type="button" onClick={() => void loadServer()} disabled={!onServerProject}>
+            Загрузить серверную
           </button>
         </span>
       ) : null}

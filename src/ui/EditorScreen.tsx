@@ -21,7 +21,7 @@ import { Warnings } from "./Warnings";
 export interface EditorScreenProps {
   initialProject: Project;
   save: (project: Project) => Promise<void>;
-  sync?: { client: Pick<SyncClient, "upload">; token: string; queue: SyncQueue };
+  sync?: { client: Pick<SyncClient, "upload" | "getProject">; token: string; queue: SyncQueue };
 }
 
 const placementAt = (placements: Placement[], cell: Cell): Placement | undefined =>
@@ -250,6 +250,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
           client={sync.client}
           token={sync.token}
           onUploaded={(revision) => dispatch({ type: "setRevision", revision })}
+          onServerProject={(project) => dispatch({ type: "replaceProject", project })}
         />
       ) : null}
 

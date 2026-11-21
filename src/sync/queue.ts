@@ -88,4 +88,13 @@ export class SyncQueue {
       this.persist();
     }
   }
+
+  firstProject(): Project | undefined {
+    return this.items[0]?.project;
+  }
+
+  removeFirst(): void {
+    this.items.shift();
+    this.persist();
+  }
 }
