@@ -168,6 +168,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (target.type !== 11 && target.type !== 12) {
         return { ...state, notice: "Старт ставится только на кубик 11 или 12" };
       }
+      if (target.flipped) {
+        return { ...state, notice: "Перевёрнутый кубик 11/12 не может быть стартом" };
+      }
       const project = { ...state.project, start: { placementId: action.placementId, side: action.side } };
       return commit(state, project, action.placementId);
     }

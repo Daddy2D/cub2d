@@ -28,6 +28,15 @@ describe("solver", () => {
     expect(r.touches.s).toBe(1);
     expect(r.touches.n).toBeGreaterThanOrEqual(1);
   });
+  it("12 aims its drop to a lower groove after rotation", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 90, flipped: false },
+      { id: "n", type: 2, cell: { col: 1, row: 2, level: 1 }, rotation: 90, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.finish?.kind).toBe("surface");
+  });
   it("7 descends into a lower south groove", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
@@ -53,6 +62,12 @@ describe("solver", () => {
   });
   it("reports an invalid start on cube 2", () => {
     const p = makeProject([{ id: "a", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false }], { start: start("a") });
+    expect(solve(p).errors[0].code).toBe("start-invalid");
+  });
+  it("rejects a flipped 11/12 as the start", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: true },
+    ], { start: start("s") });
     expect(solve(p).errors[0].code).toBe("start-invalid");
   });
   it("finishes on MK", () => {

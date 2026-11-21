@@ -11,6 +11,7 @@ export interface FlushResult {
   pending: number;
   conflict: boolean;
   revision?: number;
+  conflictRevision?: number;
 }
 
 const STORAGE_KEY = "cuboro-sync-queue";
@@ -60,6 +61,7 @@ export class SyncQueue {
     let uploaded = 0;
     let conflict = false;
     let revision: number | undefined;
+    let conflictRevision: number | undefined;
     while (this.items.length > 0) {
       const item = this.items[0];
       try {
@@ -72,10 +74,18 @@ export class SyncQueue {
         const code = (error as { code?: string }).code;
         if (code === "conflict") {
           conflict = true;
+          conflictRevision = (error as { revision?: number }).revision;
         }
         break;
       }
     }
-    return { uploaded, pending: this.items.length, conflict, revision };
+    return { uploaded, pending: this.items.length, conflict, revision, conflictRevision };
+  }
+
+  resolveLocal(revision: number): void {
+    if (this.items[0]) {
+      this.items[0].baseRevision = revision;
+      this.persist();
+    }
   }
 }

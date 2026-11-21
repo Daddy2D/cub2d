@@ -156,6 +156,16 @@ export function solve(project: Project): RouteResult {
       },
     ]);
   }
+  if (startPlacement.flipped) {
+    return emptyResult([
+      {
+        code: "start-invalid",
+        placementId: startPlacement.id,
+        cell: startPlacement.cell,
+        message: "Перевёрнутый кубик 11/12 не может быть стартом",
+      },
+    ]);
+  }
   const above = project.placements.find(
     (p) =>
       p.cell.col === startPlacement.cell.col &&
@@ -215,9 +225,11 @@ export function solve(project: Project): RouteResult {
 
   for (let guard = 0; guard < 512; guard += 1) {
     if (currentChannel.blocked) {
+      const blockedPlacement = project.placements.find((p) => p.id === currentChannel.placementId);
       errors.push({
         code: "blocked",
         placementId: currentChannel.placementId,
+        cell: blockedPlacement?.cell,
         message: "Жёлоб закрыт кубиком без совпадающего нижнего жёлоба",
       });
       break;
@@ -225,9 +237,11 @@ export function solve(project: Project): RouteResult {
     const direction = currentChannel.spec.kind === "drop" ? "down" : entryPort.side;
     const key = stateKey(currentChannel.placementId, currentChannel.spec.id, direction);
     if (visitedLoop(visited, key)) {
+      const loopPlacement = project.placements.find((p) => p.id === currentChannel.placementId);
       errors.push({
         code: "loop",
         placementId: currentChannel.placementId,
+        cell: loopPlacement?.cell,
         message: "Маршрут зациклился",
       });
       break;
@@ -324,6 +338,10 @@ export function solve(project: Project): RouteResult {
       message: "Шарик падает: нет продолжения маршрута",
     });
     break;
+  }
+
+  if (errors.length === 0) {
+    errors.push({ code: "loop", message: "Слишком длинный маршрут" });
   }
 
   return {

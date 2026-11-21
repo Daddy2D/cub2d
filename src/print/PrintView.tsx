@@ -2,12 +2,14 @@ import type { Cell, Project } from "../../shared/schema";
 import { buildPrintPages, type PrintOptions } from "./layout";
 import { CubeSymbol } from "../render2d/CubeSymbol";
 import type { RouteResult } from "../domain/solver";
+import type { Evaluation } from "../domain/evaluate";
 import "./print.css";
 
 export interface PrintViewProps {
   project: Project;
   route: RouteResult;
   options: PrintOptions;
+  evaluation?: Evaluation;
   onPrint: () => void;
 }
 
@@ -97,6 +99,38 @@ function SlotGrid({
         );
       })}
 
+      {project.start ? (() => {
+        const startPlacement = project.placements.find((p) => p.id === project.start?.placementId);
+        if (!startPlacement || startPlacement.cell.level !== level) return null;
+        const cx = (startPlacement.cell.col - 1) * CELL;
+        const cy = (startPlacement.cell.row - 1) * CELL;
+        const point =
+          project.start.side === "W"
+            ? { x: cx + 8, y: cy + 50 }
+            : project.start.side === "E"
+              ? { x: cx + 92, y: cy + 50 }
+              : project.start.side === "N"
+                ? { x: cx + 50, y: cy + 8 }
+                : { x: cx + 50, y: cy + 92 };
+        return (
+          <g>
+            <line x1={point.x} y1={point.y} x2={cx + 50} y2={cy + 50} stroke="#c0392b" strokeWidth={4} />
+            <circle cx={point.x} cy={point.y} r={7} fill="#c0392b" />
+          </g>
+        );
+      })() : null}
+
+      {route.finish?.cell && route.finish.cell.level === level ? (
+        <circle
+          cx={(route.finish.cell.col - 1) * CELL + 50}
+          cy={(route.finish.cell.row - 1) * CELL + 50}
+          r={12}
+          fill="none"
+          stroke="#2e7d32"
+          strokeWidth={4}
+        />
+      ) : null}
+
       {Array.from({ length: cols + 1 }, (_, index) => (
         <line
           key={`v-${index}`}
@@ -126,7 +160,7 @@ function SlotGrid({
 const cellLabel = (cell: Cell): string =>
   `${String.fromCharCode(64 + cell.row)}${cell.col}, уровень ${cell.level}`;
 
-export function PrintView({ project, route, options, onPrint }: PrintViewProps) {
+export function PrintView({ project, route, options, evaluation, onPrint }: PrintViewProps) {
   const plan = buildPrintPages(project, options);
   return (
     <div className={options.color ? "print-root" : "print-root bw"}>
@@ -174,11 +208,17 @@ export function PrintView({ project, route, options, onPrint }: PrintViewProps) 
 
           {options.includeCheck ? (
             <div className="sheet-check">
-              <strong>Счёт:</strong> {route.touches ? Object.values(route.touches).reduce((a, b) => a + b, 0) * 2 + project.placements.length : project.placements.length}
-              <span> · Кубиков: {project.placements.length}</span>
-              <span> · Касания: {Object.values(route.touches).reduce((a, b) => a + b, 0)}</span>
+              <strong>Счёт:</strong>{" "}
+              {evaluation
+                ? evaluation.score.total
+                : Object.values(route.touches).reduce((a, b) => a + b, 0) * 2 + project.placements.length}
+              <span> · Кубиков: {evaluation?.score.cubes ?? project.placements.length}</span>
+              <span> · Касания: {evaluation?.score.touches ?? Object.values(route.touches).reduce((a, b) => a + b, 0)}</span>
               {route.finish ? <span> · Финиш: {route.finish.kind === "mk" ? "MK" : "стол"}</span> : null}
-              {route.errors.length > 0 ? <span> · Не работает</span> : null}
+              <span> · {evaluation ? (evaluation.status === "working" ? "Работает" : "Не работает") : route.errors.length > 0 ? "Не работает" : "Работает"}</span>
+              {evaluation && evaluation.errors.length > 0 ? (
+                <div className="sheet-errors">{evaluation.errors.map((error) => error.message).join("; ")}</div>
+              ) : null}
             </div>
           ) : null}
 

@@ -43,6 +43,9 @@ export function LevelCanvas({
         <pattern id="hatch" patternUnits="userSpaceOnUse" width={6} height={6}>
           <path d="M 0 6 L 6 0" stroke="#9fc3e8" strokeWidth={1.2} />
         </pattern>
+        <marker id="route-arrow" markerWidth={8} markerHeight={8} refX={6} refY={3} orient="auto">
+          <path d="M 0 0 L 8 3 L 0 6 z" fill="#c0392b" />
+        </marker>
       </defs>
 
       {below.map((placement) => (
@@ -116,9 +119,45 @@ export function LevelCanvas({
             strokeDasharray={segment.kind === "tunnel" || segment.kind === "drop" ? "6 4" : undefined}
             strokeLinecap="round"
             strokeLinejoin="round"
+            markerEnd={segment.kind === "tunnel" || segment.kind === "drop" ? "url(#route-arrow)" : undefined}
           />
         );
       })}
+
+      {project.start ? (() => {
+        const startPlacement = project.placements.find((p) => p.id === project.start?.placementId);
+        if (!startPlacement || startPlacement.cell.level !== level) return null;
+        const cx = (startPlacement.cell.col - 1) * CELL;
+        const cy = (startPlacement.cell.row - 1) * CELL;
+        const point =
+          project.start.side === "W"
+            ? { x: cx + 8, y: cy + 50 }
+            : project.start.side === "E"
+              ? { x: cx + 92, y: cy + 50 }
+              : project.start.side === "N"
+                ? { x: cx + 50, y: cy + 8 }
+                : { x: cx + 50, y: cy + 92 };
+        const center = { x: cx + 50, y: cy + 50 };
+        return (
+          <g data-start="true">
+            <line x1={point.x} y1={point.y} x2={center.x} y2={center.y} stroke="#c0392b" strokeWidth={4} />
+            <circle cx={point.x} cy={point.y} r={7} fill="#c0392b" />
+          </g>
+        );
+      })() : null}
+
+      {route.finish?.cell && route.finish.cell.level === level ? (
+        <g data-finish={route.finish.kind}>
+          <circle
+            cx={(route.finish.cell.col - 1) * CELL + 50}
+            cy={(route.finish.cell.row - 1) * CELL + 50}
+            r={12}
+            fill="none"
+            stroke="#2e7d32"
+            strokeWidth={4}
+          />
+        </g>
+      ) : null}
 
       {Array.from({ length: project.grid.rows }, (_, rowIndex) =>
         Array.from({ length: project.grid.cols }, (_, colIndex) => {

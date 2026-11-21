@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
+import { networkInterfaces } from "node:os";
 import { buildServer } from "./index";
 
 async function main(): Promise<void> {
@@ -21,7 +22,12 @@ async function main(): Promise<void> {
     jwtSecret,
   });
   await app.listen({ port, host });
-  console.log(`CUBORO server: http://${host}:${port}`);
+  console.log(`CUBORO server: http://localhost:${port}`);
+  const addresses = Object.values(networkInterfaces())
+    .flat()
+    .filter((item) => item && item.family === "IPv4" && !item.internal)
+    .map((item) => `http://${item!.address}:${port}`);
+  for (const address of addresses) console.log(`LAN: ${address}`);
 }
 
 void main().catch((error) => {

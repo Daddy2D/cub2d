@@ -17,6 +17,7 @@ describe("world connections", () => {
     const c = findConnections(w);
     expect(c.some((x) => x.kind === "groove")).toBe(true);
     expect(c.some((x) => x.kind === "tunnel")).toBe(true);
+    expect(c.some((x) => x.kind === "groove" && x.from.placementId === "b" && x.to.placementId === "a")).toBe(true);
   });
   it("connects a flipped cube 3 bottom groove to the lower cube's top groove", () => {
     const w = buildWorld(project([
@@ -38,6 +39,20 @@ describe("world connections", () => {
       { id: "low", type: 2, cell: { col: 1, row: 2, level: 1 }, rotation: 90, flipped: false },
     ]));
     expect(findConnections(w).some((x) => x.kind === "descent")).toBe(true);
+  });
+  it("transforms a rotated 7 exit side before matching", () => {
+    const w = buildWorld(project([
+      { id: "seven", type: 7, cell: { col: 1, row: 1, level: 2 }, rotation: 270, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ]));
+    expect(findConnections(w).some((x) => x.kind === "descent")).toBe(true);
+  });
+  it("does not build a descending exit for a flipped 7", () => {
+    const w = buildWorld(project([
+      { id: "seven", type: 7, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: true },
+      { id: "low", type: 2, cell: { col: 1, row: 2, level: 1 }, rotation: 90, flipped: false },
+    ]));
+    expect(findConnections(w).some((x) => x.kind === "descent")).toBe(false);
   });
   it("connects 11's drop to a same-level east tunnel", () => {
     const w = buildWorld(project([

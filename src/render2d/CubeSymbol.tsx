@@ -14,12 +14,23 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
   return (
     <g data-cube-type={String(type)} data-selected={selected ? "true" : "false"}>
       <rect x={1} y={1} width={98} height={98} fill="url(#hatch)" stroke="#1f5fa8" strokeWidth={2} />
-      {model.top.map((channel, index) => (
-        <g key={`top-${index}`}>
-          <path d={channel.d} fill="none" stroke="#1f5fa8" strokeWidth={22} strokeLinecap="round" />
-          <path d={channel.d} fill="none" stroke="#ffffff" strokeWidth={18} strokeLinecap="round" />
-        </g>
-      ))}
+      {model.top.map((channel, index) =>
+        channel.kind === "cover" ? (
+          <path
+            key={`top-${index}`}
+            d={channel.d}
+            fill="none"
+            stroke="#1f5fa8"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        ) : (
+          <g key={`top-${index}`}>
+            <path d={channel.d} fill="none" stroke="#1f5fa8" strokeWidth={22} strokeLinecap="round" />
+            <path d={channel.d} fill="none" stroke="#ffffff" strokeWidth={18} strokeLinecap="round" />
+          </g>
+        ),
+      )}
       {model.bottom.map((channel, index) => (
         <path
           key={`bottom-${index}`}

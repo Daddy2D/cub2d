@@ -13,6 +13,10 @@ describe("notation", () => {
     expect(m.top).toHaveLength(0);
     expect(m.bottom.some((c) => c.kind === "cover" && !c.dashed)).toBe(true);
   });
+  it("marks a covered top groove as a cover line", () => {
+    const m = buildSymbolModel(2, { rotation: 0, flipped: false }, true);
+    expect(m.top.some((c) => c.kind === "cover")).toBe(true);
+  });
   it("draws cube 3 top and bottom grooves", () => {
     const m = buildSymbolModel(3, { rotation: 0, flipped: false }, false);
     expect(m.top.length).toBeGreaterThan(0);

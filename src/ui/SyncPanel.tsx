@@ -12,12 +12,14 @@ export interface SyncPanelProps {
 export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) {
   const [status, setStatus] = useState<"local" | "sending" | "synced" | "conflict" | "error">("local");
   const [pending, setPending] = useState(queue.pending());
+  const [conflictRevision, setConflictRevision] = useState(0);
 
   const sync = async () => {
     setStatus("sending");
     const result = await queue.flush(client, token);
     setPending(result.pending);
     if (result.conflict) {
+      setConflictRevision(result.conflictRevision ?? 0);
       setStatus("conflict");
       return;
     }
@@ -46,8 +48,15 @@ export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) 
       </button>
       {status === "conflict" ? (
         <span className="sync-conflict">
-          <button type="button">Оставить локальную</button>
-          <button type="button">Загрузить серверную</button>
+          <button
+            type="button"
+            onClick={() => {
+              queue.resolveLocal(conflictRevision);
+              setStatus("local");
+            }}
+          >
+            Оставить локальную и повторить
+          </button>
         </span>
       ) : null}
     </div>

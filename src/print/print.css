@@ -79,6 +79,13 @@
   font-size: 9pt;
 }
 
+.sheet-errors {
+  max-width: 120mm;
+  margin-top: 1mm;
+  color: #8e2b22;
+  font-size: 8pt;
+}
+
 .sheet-footer {
   position: absolute;
   left: 10mm;

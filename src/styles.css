@@ -453,3 +453,8 @@ button.active {
   }
 }
 
+[data-selected="true"] > rect:first-of-type {
+  stroke: #e67e22;
+  stroke-width: 4;
+}
+

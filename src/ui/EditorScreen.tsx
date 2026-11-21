@@ -187,6 +187,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
           project={state.project}
           route={evaluation.route}
           options={printOptions}
+          evaluation={evaluation}
           onPrint={() => window.print()}
         />
       </div>

@@ -96,6 +96,11 @@ export default function App() {
           });
           setMode("local");
         }}
+        onOpenProject={(opened) => {
+          setSession(null);
+          setProject(opened);
+          setMode("local");
+        }}
       />
     );
   }

@@ -1,15 +1,16 @@
 import { useState } from "react";
-import type { Grid, Lesson, SetProfile } from "../../shared/schema";
+import type { Grid, Lesson, Project, ProjectSummary, SetProfile } from "../../shared/schema";
 import type { CreateLessonInput, SyncClient } from "../sync/client";
 
 export interface LessonScreenProps {
   client: SyncClient;
   onJoined: (lesson: Lesson, token: string, projectId: string, name?: string) => void;
+  onOpenProject?: (project: Project) => void;
 }
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
-export function LessonScreen({ client, onJoined }: LessonScreenProps) {
+export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenProps) {
   const [tab, setTab] = useState<"student" | "teacher">("student");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -23,7 +24,7 @@ export function LessonScreen({ client, onJoined }: LessonScreenProps) {
   const [setProfile, setSetProfile] = useState<SetProfile>("standard54");
   const [gridKey, setGridKey] = useState("11x8");
   const [createdCode, setCreatedCode] = useState<string | null>(null);
-  const [projects, setProjects] = useState<Array<{ id: string; title: string; authors: string }>>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
 
   const join = async () => {
     setLoading(true);
@@ -66,6 +67,24 @@ export function LessonScreen({ client, onJoined }: LessonScreenProps) {
     }
   };
 
+  const loadProjects = async (lessonCode: string, token: string) => {
+    try {
+      setProjects(await client.listProjects(lessonCode, token));
+    } catch {
+      setMessage("Не удалось загрузить работы");
+    }
+  };
+
+  const openProject = async (id: string) => {
+    if (!teacherToken || !onOpenProject) return;
+    try {
+      const result = await client.getProject(id, teacherToken);
+      onOpenProject(result.project);
+    } catch {
+      setMessage("Не удалось открыть работу");
+    }
+  };
+
   const createLesson = async () => {
     if (!teacherToken) return;
     setLoading(true);
@@ -76,7 +95,7 @@ export function LessonScreen({ client, onJoined }: LessonScreenProps) {
     try {
       const lesson = await client.createLesson(input, teacherToken);
       setCreatedCode(lesson.code);
-      setProjects(await client.listProjects(lesson.code, teacherToken));
+      await loadProjects(lesson.code, teacherToken);
     } catch {
       setMessage("Не удалось создать урок");
     } finally {
@@ -163,11 +182,22 @@ export function LessonScreen({ client, onJoined }: LessonScreenProps) {
               {createdCode ? <p className="lesson-code">Код урока: {createdCode}</p> : null}
               {projects.length > 0 ? (
                 <div>
-                  <h2>Работы</h2>
+                  <div className="lesson-row">
+                    <h2>Работы</h2>
+                    <button
+                      type="button"
+                      onClick={() => createdCode && teacherToken && void loadProjects(createdCode, teacherToken)}
+                    >
+                      Обновить
+                    </button>
+                  </div>
                   {projects.map((project) => (
                     <div key={project.id} className="project-row">
                       <span>{project.title || "Без названия"}</span>
                       <span className="muted">{project.authors || "—"}</span>
+                      <button type="button" onClick={() => void openProject(project.id)} disabled={!onOpenProject}>
+                        Открыть
+                      </button>
                     </div>
                   ))}
                 </div>

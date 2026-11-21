@@ -1,6 +1,6 @@
 import type { CubeTypeId, Placement, Project, Side } from "../../shared/schema";
 import { getCube } from "./catalog";
-import { effectiveGrooves, orientChannel } from "./orientation";
+import { effectiveGrooves, orientChannel, transformSide } from "./orientation";
 import type { ChannelSpec, Vec3 } from "./types";
 
 export interface WorldPort {
@@ -186,7 +186,10 @@ export function buildWorld(project: Project): World {
   for (const channel of channels) {
     const exit = channel.spec.exit;
     if (!exit) continue;
-    const exitPort = channel.ports.find((p) => p.side === exit.side);
+    const placement = project.placements.find((p) => p.id === channel.placementId);
+    if (!placement || placement.flipped) continue;
+    const exitSide = transformSide(placement, exit.side);
+    const exitPort = channel.ports.find((p) => p.side === exitSide);
     if (!exitPort) continue;
     const targetPoint = pointKey(exitPort.point);
     const candidates = (portsByPoint.get(targetPoint) ?? []).filter(
@@ -203,6 +206,12 @@ export function buildWorld(project: Project): World {
           to: candidate,
         });
       }
+    }
+  }
+
+  for (const connection of [...connections]) {
+    if (connection.kind === "groove" || connection.kind === "tunnel") {
+      connections.push({ ...connection, from: connection.to, to: connection.from });
     }
   }
 

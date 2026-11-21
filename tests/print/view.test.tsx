@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import { PrintView } from "../../src/print/PrintView";
+import { evaluate } from "../../src/domain/evaluate";
 import { makeProject } from "../fixtures";
 
 describe("PrintView", () => {
@@ -18,5 +19,15 @@ describe("PrintView", () => {
     const route = { path: [], segments: [], touches: {}, totalTouches: 0, finish: null, errors: [] };
     const { container } = render(<PrintView project={project} route={route} options={{ form: 1, color: false, includeCheck: false }} onPrint={() => {}} />);
     expect(container.querySelector(".bw")).toBeTruthy();
+  });
+  it("prints an invalid status when a cube floats", () => {
+    const project = makeProject([
+      { id: "a", type: 2, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ]);
+    const route = { path: [], segments: [], touches: {}, totalTouches: 0, finish: null, errors: [] };
+    const evaluation = evaluate(project);
+    const { container } = render(<PrintView project={project} route={route} options={{ form: 1, color: true, includeCheck: true }} evaluation={evaluation} onPrint={() => {}} />);
+    expect(container.textContent).toContain("Не работает");
+    expect(container.textContent).toContain("висит");
   });
 });

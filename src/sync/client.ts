@@ -35,6 +35,7 @@ export interface SyncClient {
   join(code: string, name: string): Promise<JoinResult>;
   upload(project: Project, token: string, baseRevision: number): Promise<{ revision: number }>;
   listProjects(code: string, token: string): Promise<ProjectSummary[]>;
+  getProject(id: string, token: string): Promise<{ project: Project; revision: number }>;
   teacherSetup(password: string): Promise<void>;
   teacherLogin(password: string): Promise<string>;
   createLesson(input: CreateLessonInput, token: string): Promise<Lesson>;
@@ -104,6 +105,13 @@ export function createSyncClient(baseUrl: string): SyncClient {
     listProjects(code, token) {
       return request<ProjectSummary[]>(
         `/api/lessons/${encodeURIComponent(code)}/projects`,
+        {},
+        token,
+      );
+    },
+    getProject(id, token) {
+      return request<{ project: Project; revision: number }>(
+        `/api/projects/${encodeURIComponent(id)}`,
         {},
         token,
       );
