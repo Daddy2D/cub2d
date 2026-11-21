@@ -45,6 +45,26 @@ function SlotGrid({
 
       {placements.map((placement) => (
         <g
+          key={`shadow-${placement.id}`}
+          transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
+        >
+          <rect x={2} y={2} width={CELL - 4} height={CELL - 4} fill="#eeeeee" stroke="#d0d0d0" />
+        </g>
+      ))}
+
+      {project.placements
+        .filter((placement) => placement.cell.level < level)
+        .map((placement) => (
+          <g
+            key={`lower-${placement.id}`}
+            transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
+          >
+            <rect x={2} y={2} width={CELL - 4} height={CELL - 4} fill="#f0f0f0" stroke="#dcdcdc" />
+          </g>
+        ))}
+
+      {placements.map((placement) => (
+        <g
           key={placement.id}
           transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
         >

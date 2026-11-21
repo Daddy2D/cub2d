@@ -20,6 +20,7 @@ const access = async (
   request: FastifyRequest,
   reply: FastifyReply,
   lessonId: string | null,
+  allowNullLesson = false,
 ): Promise<{ role: "teacher" | "student"; lessonId?: string } | null> => {
   try {
     await request.jwtVerify();
@@ -32,6 +33,10 @@ const access = async (
   if (user.role === "student" && user.lessonId) {
     if (lessonId && lessonId !== user.lessonId) {
       reply.code(403).send({ error: "Работа другого урока" });
+      return null;
+    }
+    if (!lessonId && !allowNullLesson) {
+      reply.code(403).send({ error: "Работа вне урока" });
       return null;
     }
     return { role: "student", lessonId: user.lessonId };
@@ -52,7 +57,9 @@ export function registerProjectRoutes(app: FastifyInstance, db: Db): void {
     const row = db.prepare("SELECT * FROM projects WHERE id = ?").get(request.params.id) as
       | ProjectRow
       | undefined;
-    const user = await access(request, reply, row?.lesson_id ?? null);
+    const user = row
+      ? await access(request, reply, row.lesson_id)
+      : await access(request, reply, null, true);
     if (!user) return;
     const lessonId = user.role === "student" ? user.lessonId : parsed.data.project.lessonId ?? null;
     const project = { ...parsed.data.project, lessonId: lessonId ?? undefined };
