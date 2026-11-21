@@ -30,4 +30,12 @@ describe("PrintView", () => {
     expect(container.textContent).toContain("Не работает");
     expect(container.textContent).toContain("висит");
   });
+  it("keeps form 2 at 11 mm cells by sizing the full 11×15 grid", () => {
+    const project = makeProject([], { grid: { cols: 11, rows: 15 } });
+    const route = { path: [], segments: [], touches: {}, totalTouches: 0, finish: null, errors: [] };
+    const { container } = render(<PrintView project={project} route={route} options={{ form: 2, color: true, includeCheck: false }} onPrint={() => {}} />);
+    const grid = container.querySelector("svg[data-level='1']") as SVGElement;
+    expect(grid.style.width).toBe("121mm");
+    expect(grid.style.height).toBe("165mm");
+  });
 });
