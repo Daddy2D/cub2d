@@ -24,6 +24,30 @@ const emptyProject = (title: string, authors: string, setProfile: SetProfile, gr
   revision: 0,
 });
 
+interface SavedSession {
+  token: string;
+  lessonCode: string;
+  projectId: string;
+}
+
+const loadSession = (): SavedSession | null => {
+  try {
+    const raw = sessionStorage.getItem("cuboro-session");
+    return raw ? (JSON.parse(raw) as SavedSession) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveSession = (session: SavedSession | null): void => {
+  try {
+    if (session) sessionStorage.setItem("cuboro-session", JSON.stringify(session));
+    else sessionStorage.removeItem("cuboro-session");
+  } catch {
+    // Session storage may be unavailable.
+  }
+};
+
 export default function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [title, setTitle] = useState("");
@@ -32,11 +56,7 @@ export default function App() {
   const [gridKey, setGridKey] = useState("11x8");
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [mode, setMode] = useState<"local" | "lesson">("local");
-  const [session, setSession] = useState<{
-    token: string;
-    lessonCode: string;
-    projectId: string;
-  } | null>(null);
+  const [session, setSession] = useState<SavedSession | null>(() => loadSession());
   const repoRef = useRef<ProjectRepo | null>(null);
   const queueRef = useRef(new SyncQueue());
   const client = useMemo(() => createSyncClient(window.location.origin), []);
@@ -88,7 +108,9 @@ export default function App() {
       <LessonScreen
         client={client}
         onJoined={(lesson, token, projectId, name) => {
-          setSession({ token, lessonCode: lesson.code, projectId });
+          const next = { token, lessonCode: lesson.code, projectId };
+          setSession(next);
+          saveSession(next);
           setProject({
             ...emptyProject(lesson.title, name ?? "", lesson.setProfile, lesson.grid),
             id: projectId,
@@ -97,7 +119,8 @@ export default function App() {
           setMode("local");
         }}
         onOpenProject={(opened) => {
-          setSession(null);
+          const saved = loadSession();
+          setSession(saved && saved.projectId === opened.id ? saved : null);
           setProject(opened);
           setMode("local");
         }}
@@ -126,6 +149,8 @@ export default function App() {
         className="welcome-form"
         onSubmit={(event) => {
           event.preventDefault();
+          setSession(null);
+          saveSession(null);
           setProject(emptyProject(title.trim() || "Работа", authors.trim(), setProfile, grid));
         }}
       >
