@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { GridSchema, SetProfileSchema } from "../../shared/schema";
@@ -47,7 +47,7 @@ const generateCode = (db: Db): string => {
   for (let attempt = 0; attempt < 50; attempt += 1) {
     let code = "";
     for (let index = 0; index < 6; index += 1) {
-      code += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      code += ALPHABET[randomInt(ALPHABET.length)];
     }
     const existing = db.prepare("SELECT id FROM lessons WHERE code = ?").get(code);
     if (!existing) return code;
