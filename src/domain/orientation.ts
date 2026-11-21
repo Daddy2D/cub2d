@@ -80,16 +80,19 @@ export function transformPoint(orientation: Orientation, p: Vec3): Vec3 {
 const transformChannel = (
   channel: ChannelSpec,
   orientation: Orientation,
-  surface: "top" | "bottom",
+  surface?: "top" | "bottom",
 ): ChannelSpec => ({
   ...channel,
-  surface,
+  surface: surface ?? channel.surface,
   ports: channel.ports.map((p) => ({
     side: transformSide(orientation, p.side),
-    surface,
+    surface: surface ?? p.surface,
   })),
   path: channel.path.map((p) => transformPoint(orientation, p)),
 });
+
+export const orientChannel = (channel: ChannelSpec, orientation: Orientation): ChannelSpec =>
+  transformChannel(channel, orientation);
 
 export function effectiveGrooves(
   type: CubeTypeId,
