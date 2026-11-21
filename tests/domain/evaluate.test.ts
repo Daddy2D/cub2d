@@ -1,0 +1,50 @@
+import { describe, it, expect } from "vitest";
+import { evaluate } from "../../src/domain/evaluate";
+import { makeProject } from "../fixtures";
+
+const start = (placementId: string, side: any = "W") => ({ placementId, side });
+
+describe("evaluate", () => {
+  it("marks a valid 11 → MK work as working", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "mk", type: "MK", cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("working");
+    expect(e.errors).toEqual([]);
+    expect(e.score.total).toBeGreaterThan(0);
+  });
+  it("marks a missing start as not working", () => {
+    const e = evaluate(makeProject([]));
+    expect(e.status).toBe("not-working");
+    expect(e.errors).toContainEqual(expect.objectContaining({ code: "no-start" }));
+  });
+  it("keeps the score when a cube floats", () => {
+    const p = makeProject([
+      { id: "a", type: 2, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ]);
+    const e = evaluate(p);
+    expect(e.status).toBe("not-working");
+    expect(e.errors).toContainEqual(expect.objectContaining({ code: "floating" }));
+    expect(e.score.cubes).toBe(1);
+  });
+  it("keeps the score when inventory is overrun", () => {
+    const p = makeProject(Array.from({ length: 7 }, (_, i) => ({
+      id: `e${i}`, type: 11 as const, cell: { col: i + 1, row: 1, level: 1 }, rotation: 0 as const, flipped: false,
+    })));
+    const e = evaluate(p);
+    expect(e.status).toBe("not-working");
+    expect(e.errors).toContainEqual(expect.objectContaining({ code: "inventory" }));
+    expect(e.score.cubes).toBe(7);
+  });
+  it("marks a start under a cube as not working", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "top", type: 1, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("not-working");
+    expect(e.errors).toContainEqual(expect.objectContaining({ code: "start-covered" }));
+  });
+});
