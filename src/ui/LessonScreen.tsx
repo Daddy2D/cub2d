@@ -180,7 +180,7 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
                 Создать урок
               </button>
               {createdCode ? <p className="lesson-code">Код урока: {createdCode}</p> : null}
-              {projects.length > 0 ? (
+              {createdCode ? (
                 <div>
                   <div className="lesson-row">
                     <h2>Работы</h2>
@@ -191,6 +191,7 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
                       Обновить
                     </button>
                   </div>
+                  {projects.length === 0 ? <p className="muted">Пока нет работ</p> : null}
                   {projects.map((project) => (
                     <div key={project.id} className="project-row">
                       <span>{project.title || "Без названия"}</span>
