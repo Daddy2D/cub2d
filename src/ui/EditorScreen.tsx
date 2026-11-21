@@ -1,0 +1,145 @@
+import { useMemo, useReducer, useState } from "react";
+import type { Cell, Placement, Project, Side } from "../../shared/schema";
+import { createEditorState, editorReducer } from "../domain/editor";
+import { evaluate } from "../domain/evaluate";
+import { usage as inventoryUsage } from "../domain/inventory";
+import { LevelCanvas } from "../render2d/LevelCanvas";
+import { Inspector } from "./Inspector";
+import { LevelBar } from "./LevelBar";
+import { Palette } from "./Palette";
+import { Toolbar } from "./Toolbar";
+import { useAutosave } from "./useAutosave";
+import { Warnings } from "./Warnings";
+
+export interface EditorScreenProps {
+  initialProject: Project;
+  save: (project: Project) => Promise<void>;
+}
+
+const placementAt = (placements: Placement[], cell: Cell): Placement | undefined =>
+  placements.find(
+    (p) => p.cell.col === cell.col && p.cell.row === cell.row && p.cell.level === cell.level,
+  );
+
+export function EditorScreen({ initialProject, save }: EditorScreenProps) {
+  const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
+  const [showUpper, setShowUpper] = useState(false);
+  const evaluation = useMemo(() => evaluate(state.project), [state.project]);
+  const autosave = useAutosave(state.project, save);
+  const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
+  const usage = inventoryUsage(state.project);
+
+  const onCellClick = (cell: Cell) => {
+    const existing = placementAt(state.project.placements, cell);
+    if (state.tool === "erase") {
+      if (existing) dispatch({ type: "erase", id: existing.id });
+      return;
+    }
+    if (state.tool === "start") {
+      if (existing && (existing.type === 11 || existing.type === 12)) {
+        dispatch({ type: "setStart", placementId: existing.id, side: "W" });
+      } else if (existing) {
+        dispatch({ type: "setStart", placementId: existing.id, side: "W" });
+      }
+      return;
+    }
+    if (existing) {
+      dispatch({ type: "select", id: existing.id });
+      return;
+    }
+    dispatch({ type: "place", cell, cubeType: state.selectedType });
+  };
+
+  const onStart = () => {
+    if (selected && (selected.type === 11 || selected.type === 12)) {
+      dispatch({ type: "setStart", placementId: selected.id, side: "W" });
+      return;
+    }
+    dispatch({ type: "setTool", tool: "start" });
+  };
+
+  const onSetStart = (side: Side) => {
+    if (selected && (selected.type === 11 || selected.type === 12)) {
+      dispatch({ type: "setStart", placementId: selected.id, side });
+    }
+  };
+
+  const onFocus = (cell: Cell) => {
+    dispatch({ type: "setLevel", level: cell.level });
+    const target = placementAt(state.project.placements, cell);
+    if (target) dispatch({ type: "select", id: target.id });
+  };
+
+  const statusLabel = evaluation.status === "working" ? "Работает" : "Не работает";
+  const noFinish = Boolean(state.project.start) && !evaluation.route.finish;
+
+  return (
+    <div className="editor-shell">
+      <header className="editor-header">
+        <h1>{state.project.title || "CUBORO"}</h1>
+        <span data-testid="workspace-status" className={`status ${evaluation.status}`}>
+          {statusLabel}
+        </span>
+      </header>
+
+      <Toolbar
+        tool={state.tool}
+        canUndo={state.history.length > 0}
+        canRedo={state.future.length > 0}
+        autosave={autosave}
+        onUndo={() => dispatch({ type: "undo" })}
+        onRedo={() => dispatch({ type: "redo" })}
+        onTool={(tool) => dispatch({ type: "setTool", tool })}
+        onStart={onStart}
+        onRotate={() => {
+          if (selected) dispatch({ type: "rotate", id: selected.id, delta: 90 });
+        }}
+        onFlip={() => {
+          if (selected) dispatch({ type: "flip", id: selected.id });
+        }}
+        onDelete={() => {
+          if (selected) dispatch({ type: "erase", id: selected.id });
+        }}
+      />
+
+      <div className="editor-body">
+        <Palette
+          usage={usage}
+          selectedType={state.selectedType}
+          setProfile={state.project.setProfile}
+          onSelect={(type) => dispatch({ type: "setType", cubeType: type })}
+        />
+        <main className="canvas-wrap">
+          <LevelCanvas
+            project={state.project}
+            level={state.currentLevel}
+            route={evaluation.route}
+            selectedId={state.selectedId}
+            showUpper={showUpper}
+            onCellClick={onCellClick}
+          />
+        </main>
+        <Inspector
+          evaluation={evaluation}
+          selected={selected}
+          onSetStart={onSetStart}
+          onClearStart={() => dispatch({ type: "clearStart" })}
+        />
+      </div>
+
+      <LevelBar
+        currentLevel={state.currentLevel}
+        maxLevel={state.maxLevel}
+        showUpper={showUpper}
+        onSelect={(level) => dispatch({ type: "setLevel", level })}
+        onAdd={() => dispatch({ type: "addLevel" })}
+        onRemove={() => dispatch({ type: "removeLevel" })}
+        onToggleUpper={() => setShowUpper((value) => !value)}
+      />
+
+      <Warnings errors={evaluation.errors} noFinish={noFinish} onFocus={onFocus} />
+
+      {state.notice ? <div className="notice">{state.notice}</div> : null}
+    </div>
+  );
+}

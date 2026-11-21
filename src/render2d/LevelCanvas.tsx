@@ -84,7 +84,11 @@ export function LevelCanvas({
             candidate.cell.level === placement.cell.level + 1,
         );
         return (
-          <g key={placement.id} transform={cellTransform(placement.cell.col, placement.cell.row)}>
+          <g
+            key={placement.id}
+            transform={cellTransform(placement.cell.col, placement.cell.row)}
+            onClick={() => onCellClick(placement.cell)}
+          >
             <CubeSymbol
               type={placement.type}
               orientation={{ rotation: placement.rotation, flipped: placement.flipped }}
