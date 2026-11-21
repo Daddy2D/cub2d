@@ -141,3 +141,11 @@ export type StartMarker = z.infer<typeof StartMarkerSchema>;
 export type SetProfile = z.infer<typeof SetProfileSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type Lesson = z.infer<typeof LessonSchema>;
+
+export interface ProjectSummary {
+  id: string;
+  title: string;
+  authors: string;
+  updatedAt: string;
+  revision: number;
+}

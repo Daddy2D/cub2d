@@ -1,0 +1,183 @@
+import { useState } from "react";
+import type { Grid, Lesson, SetProfile } from "../../shared/schema";
+import type { CreateLessonInput, SyncClient } from "../sync/client";
+
+export interface LessonScreenProps {
+  client: SyncClient;
+  onJoined: (lesson: Lesson, token: string, projectId: string) => void;
+}
+
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+export function LessonScreen({ client, onJoined }: LessonScreenProps) {
+  const [tab, setTab] = useState<"student" | "teacher">("student");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const [password, setPassword] = useState("");
+  const [teacherToken, setTeacherToken] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(today());
+  const [setProfile, setSetProfile] = useState<SetProfile>("standard54");
+  const [gridKey, setGridKey] = useState("11x8");
+  const [createdCode, setCreatedCode] = useState<string | null>(null);
+  const [projects, setProjects] = useState<Array<{ id: string; title: string; authors: string }>>([]);
+
+  const join = async () => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      await client.getLesson(code.trim().toUpperCase());
+      const result = await client.join(code.trim().toUpperCase(), name.trim());
+      onJoined(result.lesson, result.token, result.projectId);
+    } catch {
+      setMessage("Сервер недоступен, можно работать локально");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loginTeacher = async () => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      const token = await client.teacherLogin(password);
+      setTeacherToken(token);
+      setMessage("Вход выполнен");
+    } catch {
+      setMessage("Не удалось войти. Проверьте пароль и сервер.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const setupTeacher = async () => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      await client.teacherSetup(password);
+      setMessage("Учитель создан, теперь войдите");
+    } catch {
+      setMessage("Не удалось создать учителя");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createLesson = async () => {
+    if (!teacherToken) return;
+    setLoading(true);
+    setMessage(null);
+    const grid: Grid =
+      gridKey === "11x15" ? { cols: 11, rows: 15 } : gridKey === "5x8" ? { cols: 5, rows: 8 } : { cols: 11, rows: 8 };
+    const input: CreateLessonInput = { title, date, setProfile, grid };
+    try {
+      const lesson = await client.createLesson(input, teacherToken);
+      setCreatedCode(lesson.code);
+      setProjects(await client.listProjects(lesson.code, teacherToken));
+    } catch {
+      setMessage("Не удалось создать урок");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="lesson-screen">
+      <h1>CUBORO · урок</h1>
+      <div className="lesson-tabs">
+        <button type="button" className={tab === "student" ? "active" : ""} onClick={() => setTab("student")}>
+          Ученик
+        </button>
+        <button type="button" className={tab === "teacher" ? "active" : ""} onClick={() => setTab("teacher")}>
+          Учитель
+        </button>
+      </div>
+
+      {tab === "student" ? (
+        <form
+          className="welcome-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void join();
+          }}
+        >
+          <label>
+            Код урока
+            <input value={code} onChange={(event) => setCode(event.target.value)} placeholder="ABC123" />
+          </label>
+          <label>
+            Имя
+            <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Команда" />
+          </label>
+          <button type="submit" disabled={loading || !code.trim() || !name.trim()}>
+            Войти
+          </button>
+        </form>
+      ) : (
+        <section className="welcome-form">
+          <label>
+            Пароль учителя
+            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          </label>
+          <div className="lesson-row">
+            <button type="button" onClick={() => void loginTeacher()} disabled={loading || password.length < 8}>
+              Войти
+            </button>
+            <button type="button" onClick={() => void setupTeacher()} disabled={loading || password.length < 8}>
+              Создать учителя
+            </button>
+          </div>
+
+          {teacherToken ? (
+            <>
+              <h2>Новый урок</h2>
+              <label>
+                Название урока
+                <input value={title} onChange={(event) => setTitle(event.target.value)} />
+              </label>
+              <label>
+                Дата
+                <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              </label>
+              <label>
+                Набор
+                <select value={setProfile} onChange={(event) => setSetProfile(event.target.value as SetProfile)}>
+                  <option value="standard54">Standard 54</option>
+                  <option value="standard50">Standard 50</option>
+                </select>
+              </label>
+              <label>
+                Сетка
+                <select value={gridKey} onChange={(event) => setGridKey(event.target.value)}>
+                  <option value="11x8">11 × 8</option>
+                  <option value="11x15">11 × 15</option>
+                  <option value="5x8">5 × 8</option>
+                </select>
+              </label>
+              <button type="button" onClick={() => void createLesson()} disabled={loading || !title.trim()}>
+                Создать урок
+              </button>
+              {createdCode ? <p className="lesson-code">Код урока: {createdCode}</p> : null}
+              {projects.length > 0 ? (
+                <div>
+                  <h2>Работы</h2>
+                  {projects.map((project) => (
+                    <div key={project.id} className="project-row">
+                      <span>{project.title || "Без названия"}</span>
+                      <span className="muted">{project.authors || "—"}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </section>
+      )}
+
+      {message ? <p className="muted">{message}</p> : null}
+    </main>
+  );
+}

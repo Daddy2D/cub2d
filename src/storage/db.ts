@@ -1,13 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { Project } from "../../shared/schema";
+import type { Project, ProjectSummary } from "../../shared/schema";
 
-export interface ProjectSummary {
-  id: string;
-  title: string;
-  authors: string;
-  updatedAt: string;
-  revision: number;
-}
+export type { ProjectSummary } from "../../shared/schema";
 
 interface CuboroDB extends DBSchema {
   projects: {

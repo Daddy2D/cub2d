@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Grid, Project, SetProfile } from "../shared/schema";
 import { EditorScreen } from "./ui/EditorScreen";
+import { LessonScreen } from "./ui/LessonScreen";
 import { openDb, type ProjectSummary } from "./storage/db";
 import { createProjectRepo, type ProjectRepo } from "./storage/projectRepo";
+import { createSyncClient } from "./sync/client";
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -28,6 +30,7 @@ export default function App() {
   const [setProfile, setSetProfile] = useState<SetProfile>("standard54");
   const [gridKey, setGridKey] = useState("11x8");
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [mode, setMode] = useState<"local" | "lesson">("local");
   const repoRef = useRef<ProjectRepo | null>(null);
 
   useEffect(() => {
@@ -67,6 +70,21 @@ export default function App() {
     const project = await repoRef.current?.get(id);
     if (project) setProject(project);
   };
+
+  if (mode === "lesson") {
+    return (
+      <LessonScreen
+        client={createSyncClient(window.location.origin)}
+        onJoined={(lesson, _token, _projectId) => {
+          setProject({
+            ...emptyProject(lesson.title, "", lesson.setProfile, lesson.grid),
+            lessonId: lesson.id,
+          });
+          setMode("local");
+        }}
+      />
+    );
+  }
 
   if (project) {
     return <EditorScreen initialProject={project} save={save} />;
@@ -110,6 +128,9 @@ export default function App() {
           </select>
         </label>
         <button type="submit">Создать работу</button>
+        <button type="button" onClick={() => setMode("lesson")}>
+          Войти по коду урока
+        </button>
       </form>
 
       {projects.length > 0 ? (

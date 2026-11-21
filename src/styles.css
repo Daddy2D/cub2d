@@ -103,6 +103,59 @@ button.active {
   text-align: left;
 }
 
+.lesson-screen {
+  max-width: 720px;
+  margin: 6vh auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(20, 50, 80, 0.12);
+}
+
+.lesson-tabs,
+.lesson-row,
+.sync-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lesson-tabs {
+  margin-bottom: 16px;
+}
+
+.lesson-code {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1f5fa8;
+}
+
+.sync-panel {
+  padding: 6px 10px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.sync-status {
+  font-weight: 700;
+  color: #6b7c8f;
+}
+
+.sync-status.synced {
+  color: #226b2d;
+}
+
+.sync-status.conflict,
+.sync-status.error {
+  color: #8e2b22;
+}
+
+.sync-conflict {
+  display: flex;
+  gap: 5px;
+}
+
 .muted {
   color: #6b7c8f;
 }
