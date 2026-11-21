@@ -71,6 +71,7 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
       const token = await client.teacherLogin(password);
       setTeacherToken(token);
       saveTeacher({ token, code: createdCode ?? undefined });
+      if (createdCode) await loadProjects(createdCode, token);
       setMessage("Вход выполнен");
     } catch {
       setMessage("Не удалось войти. Проверьте пароль и сервер.");
