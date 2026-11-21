@@ -11,11 +11,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
+    "test:watch": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest",
     "test:e2e": "playwright test",
-    "server": "tsx server/index.ts",
-    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --outfile=dist-server/index.mjs"
+    "server": "tsx server/start.ts",
+    "build:server": "esbuild server/start.ts --bundle --platform=node --format=cjs --outfile=dist-server/index.cjs"
   },
   "engines": {
     "node": ">=24"
@@ -24,6 +24,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fastify/jwt": "^10.2.8",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^10.1.12",
+    "fastify": "^5.12.8",
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,8 +44,11 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "cross-env": "^10.1.0",
+    "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^29.1.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vite-plugin-pwa": "^2.0.0",
