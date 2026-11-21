@@ -7,6 +7,7 @@ import { chooseForm, type PrintOptions } from "../print/layout";
 import { PrintView } from "../print/PrintView";
 import { LevelCanvas } from "../render2d/LevelCanvas";
 import { CuboroScene } from "../render3d/CuboroScene";
+import { exportProject, importProject } from "../storage/exportImport";
 import { Inspector } from "./Inspector";
 import { LevelBar } from "./LevelBar";
 import { Palette } from "./Palette";
@@ -35,8 +36,10 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
   });
   const [webglError, setWebglError] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [importError, setImportError] = useState<string | null>(null);
   const sceneRef = useRef<CuboroScene | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const evaluation = useMemo(() => evaluate(state.project), [state.project]);
   const autosave = useAutosave(state.project, save);
   const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
@@ -98,6 +101,30 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
     dispatch({ type: "setLevel", level: cell.level });
     const target = placementAt(state.project.placements, cell);
     if (target) dispatch({ type: "select", id: target.id });
+  };
+
+  const onExport = () => {
+    const url = URL.createObjectURL(exportProject(state.project));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `cuboro-${state.project.title || "project"}.cuboro.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const onImport = () => {
+    fileInputRef.current?.click();
+  };
+
+  const onImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const project = importProject(await file.text());
+      dispatch({ type: "replaceProject", project });
+      setImportError(null);
+    } catch {
+      setImportError("Некорректный файл проекта");
+    }
   };
 
   const statusLabel = evaluation.status === "working" ? "Работает" : "Не работает";
@@ -220,6 +247,19 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
         }}
         onPrint={() => setView("print")}
         on3D={() => setView("3d")}
+        onExport={onExport}
+        onImport={onImport}
+      />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(event) => {
+          void onImportFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
       />
 
       <div className="editor-body">
@@ -260,6 +300,7 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
       <Warnings errors={evaluation.errors} noFinish={noFinish} onFocus={onFocus} />
 
       {state.notice ? <div className="notice">{state.notice}</div> : null}
+      {importError ? <div className="notice">{importError}</div> : null}
     </div>
   );
 }

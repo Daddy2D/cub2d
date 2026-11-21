@@ -14,6 +14,8 @@ export interface ToolbarProps {
   onDelete: () => void;
   onPrint: () => void;
   on3D: () => void;
+  onExport: () => void;
+  onImport: () => void;
 }
 
 const autosaveLabel: Record<AutosaveStatus, string> = {
@@ -36,6 +38,8 @@ export function Toolbar({
   onDelete,
   onPrint,
   on3D,
+  onExport,
+  onImport,
 }: ToolbarProps) {
   return (
     <div className="toolbar" role="toolbar" aria-label="Инструменты">
@@ -68,6 +72,12 @@ export function Toolbar({
       </button>
       <button type="button" onClick={on3D}>
         3D
+      </button>
+      <button type="button" onClick={onExport}>
+        Экспорт
+      </button>
+      <button type="button" onClick={onImport}>
+        Импорт
       </button>
       <span className="autosave">{autosaveLabel[autosave]}</span>
     </div>

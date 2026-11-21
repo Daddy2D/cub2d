@@ -1,6 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Grid, Project, SetProfile } from "../shared/schema";
 import { EditorScreen } from "./ui/EditorScreen";
+import { openDb, type ProjectSummary } from "./storage/db";
+import { createProjectRepo, type ProjectRepo } from "./storage/projectRepo";
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -25,10 +27,46 @@ export default function App() {
   const [authors, setAuthors] = useState("");
   const [setProfile, setSetProfile] = useState<SetProfile>("standard54");
   const [gridKey, setGridKey] = useState("11x8");
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const repoRef = useRef<ProjectRepo | null>(null);
 
-  const save = useCallback(async (_project: Project) => {
-    // IndexedDB persistence is wired in the storage task.
+  useEffect(() => {
+    let cancelled = false;
+    openDb()
+      .then((db) => {
+        if (cancelled) return;
+        const repo = createProjectRepo(db);
+        repoRef.current = repo;
+        return repo.list().then((list) => {
+          if (!cancelled) setProjects(list);
+        });
+      })
+      .catch(() => {
+        // IndexedDB may be unavailable; the editor still works in memory.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const save = useCallback(async (project: Project) => {
+    await repoRef.current?.save(project);
+    setProjects((current) => {
+      const summary: ProjectSummary = {
+        id: project.id,
+        title: project.title,
+        authors: project.authors,
+        updatedAt: new Date().toISOString(),
+        revision: project.revision,
+      };
+      return [summary, ...current.filter((item) => item.id !== project.id)];
+    });
+  }, []);
+
+  const openProject = async (id: string) => {
+    const project = await repoRef.current?.get(id);
+    if (project) setProject(project);
+  };
 
   if (project) {
     return <EditorScreen initialProject={project} save={save} />;
@@ -73,6 +111,18 @@ export default function App() {
         </label>
         <button type="submit">Создать работу</button>
       </form>
+
+      {projects.length > 0 ? (
+        <section className="project-list">
+          <h2>Мои работы</h2>
+          {projects.map((item) => (
+            <button key={item.id} type="button" className="project-row" onClick={() => void openProject(item.id)}>
+              <span>{item.title || "Без названия"}</span>
+              <span className="muted">{item.authors || "—"}</span>
+            </button>
+          ))}
+        </section>
+      ) : null}
     </main>
   );
 }
