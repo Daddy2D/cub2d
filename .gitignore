@@ -5,6 +5,8 @@ dist-server/
 .superpowers/
 test-results/
 playwright-report/
+release/
 *.log
 *.sqlite
+jwt-secret.txt
 

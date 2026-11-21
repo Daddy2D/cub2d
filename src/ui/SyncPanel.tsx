@@ -6,7 +6,7 @@ export interface SyncPanelProps {
   queue: SyncQueue;
   client: Pick<SyncClient, "upload">;
   token: string;
-  onUploaded: (count: number) => void;
+  onUploaded: (revision: number) => void;
 }
 
 export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) {
@@ -23,7 +23,7 @@ export function SyncPanel({ queue, client, token, onUploaded }: SyncPanelProps) 
     }
     if (result.uploaded > 0) {
       setStatus("synced");
-      onUploaded(result.uploaded);
+      onUploaded(result.revision ?? result.uploaded);
       return;
     }
     setStatus(result.pending > 0 ? "error" : "synced");

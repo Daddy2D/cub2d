@@ -20,6 +20,7 @@ export interface JoinResult {
   token: string;
   lesson: Lesson;
   projectId: string;
+  name?: string;
 }
 
 export interface CreateLessonInput {

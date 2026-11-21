@@ -26,6 +26,7 @@ export type EditorAction =
   | { type: "removeLevel" }
   | { type: "setTool"; tool: EditorState["tool"] }
   | { type: "setType"; cubeType: CubeTypeId }
+  | { type: "setRevision"; revision: number }
   | { type: "undo" }
   | { type: "redo" }
   | { type: "replaceProject"; project: Project };
@@ -193,6 +194,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...state, tool: action.tool, notice: null };
     case "setType":
       return { ...state, selectedType: action.cubeType, tool: "select" };
+    case "setRevision":
+      return { ...state, project: { ...state.project, revision: action.revision } };
     case "undo": {
       const previous = state.history[state.history.length - 1];
       if (!previous) return state;

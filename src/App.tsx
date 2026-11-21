@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Grid, Project, SetProfile } from "../shared/schema";
 import { EditorScreen } from "./ui/EditorScreen";
 import { LessonScreen } from "./ui/LessonScreen";
 import { openDb, type ProjectSummary } from "./storage/db";
 import { createProjectRepo, type ProjectRepo } from "./storage/projectRepo";
 import { createSyncClient } from "./sync/client";
+import { SyncQueue } from "./sync/queue";
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -31,7 +32,18 @@ export default function App() {
   const [gridKey, setGridKey] = useState("11x8");
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [mode, setMode] = useState<"local" | "lesson">("local");
+  const [session, setSession] = useState<{
+    token: string;
+    lessonCode: string;
+    projectId: string;
+  } | null>(null);
   const repoRef = useRef<ProjectRepo | null>(null);
+  const queueRef = useRef(new SyncQueue());
+  const client = useMemo(() => createSyncClient(window.location.origin), []);
+  const sync = useMemo(
+    () => (session ? { client, token: session.token, queue: queueRef.current } : undefined),
+    [session, client],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -74,10 +86,12 @@ export default function App() {
   if (mode === "lesson") {
     return (
       <LessonScreen
-        client={createSyncClient(window.location.origin)}
-        onJoined={(lesson, _token, _projectId) => {
+        client={client}
+        onJoined={(lesson, token, projectId, name) => {
+          setSession({ token, lessonCode: lesson.code, projectId });
           setProject({
-            ...emptyProject(lesson.title, "", lesson.setProfile, lesson.grid),
+            ...emptyProject(lesson.title, name ?? "", lesson.setProfile, lesson.grid),
+            id: projectId,
             lessonId: lesson.id,
           });
           setMode("local");
@@ -87,7 +101,13 @@ export default function App() {
   }
 
   if (project) {
-    return <EditorScreen initialProject={project} save={save} />;
+    return (
+      <EditorScreen
+        initialProject={project}
+        save={save}
+        sync={sync}
+      />
+    );
   }
 
   const grid: Grid =

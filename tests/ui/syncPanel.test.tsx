@@ -1,8 +1,12 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { SyncPanel } from "../../src/ui/SyncPanel";
 import { SyncQueue } from "../../src/sync/queue";
 import { makeProject } from "../fixtures";
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 describe("SyncPanel", () => {
   it("flushes the queue and reports the uploaded count", async () => {

@@ -102,7 +102,7 @@ export function registerLessonRoutes(app: FastifyInstance, db: Db): void {
       { role: "student", lessonId: lesson.id, name: parsed.data.name },
       { expiresIn: "24h" },
     );
-    return { token, lesson: lessonFromRow(lesson), projectId };
+    return { token, lesson: lessonFromRow(lesson), projectId, name: parsed.data.name };
   });
 
   app.get<{ Params: { code: string } }>(

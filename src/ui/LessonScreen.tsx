@@ -4,7 +4,7 @@ import type { CreateLessonInput, SyncClient } from "../sync/client";
 
 export interface LessonScreenProps {
   client: SyncClient;
-  onJoined: (lesson: Lesson, token: string, projectId: string) => void;
+  onJoined: (lesson: Lesson, token: string, projectId: string, name?: string) => void;
 }
 
 const today = (): string => new Date().toISOString().slice(0, 10);
@@ -31,7 +31,7 @@ export function LessonScreen({ client, onJoined }: LessonScreenProps) {
     try {
       await client.getLesson(code.trim().toUpperCase());
       const result = await client.join(code.trim().toUpperCase(), name.trim());
-      onJoined(result.lesson, result.token, result.projectId);
+      onJoined(result.lesson, result.token, result.projectId, name.trim());
     } catch {
       setMessage("Сервер недоступен, можно работать локально");
     } finally {

@@ -4,7 +4,7 @@ import type { RouteResult } from "../domain/solver";
 import { buildCubeGroup } from "./cubeMesh";
 
 const toThree = (p: { x: number; y: number; z: number }): THREE.Vector3 =>
-  new THREE.Vector3(p.x, p.z, p.y);
+  new THREE.Vector3(p.x, p.z, -p.y);
 
 export function buildSceneGraph(project: Project, route: RouteResult): THREE.Group {
   const group = new THREE.Group();

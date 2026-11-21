@@ -98,7 +98,6 @@ const makeChannel = (
 export function buildWorld(project: Project): World {
   const channels: WorldChannel[] = [];
   const byPlacement = new Map<string, WorldChannel[]>();
-  const placementById = new Map(project.placements.map((p) => [p.id, p]));
 
   for (const placement of project.placements) {
     const spec = getCube(placement.type);

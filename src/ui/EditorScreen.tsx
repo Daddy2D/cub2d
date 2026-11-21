@@ -8,6 +8,9 @@ import { PrintView } from "../print/PrintView";
 import { LevelCanvas } from "../render2d/LevelCanvas";
 import { CuboroScene } from "../render3d/CuboroScene";
 import { exportProject, importProject } from "../storage/exportImport";
+import type { SyncClient } from "../sync/client";
+import type { SyncQueue } from "../sync/queue";
+import { SyncPanel } from "./SyncPanel";
 import { Inspector } from "./Inspector";
 import { LevelBar } from "./LevelBar";
 import { Palette } from "./Palette";
@@ -18,6 +21,7 @@ import { Warnings } from "./Warnings";
 export interface EditorScreenProps {
   initialProject: Project;
   save: (project: Project) => Promise<void>;
+  sync?: { client: Pick<SyncClient, "upload">; token: string; queue: SyncQueue };
 }
 
 const placementAt = (placements: Placement[], cell: Cell): Placement | undefined =>
@@ -25,7 +29,7 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
     (p) => p.cell.col === cell.col && p.cell.row === cell.row && p.cell.level === cell.level,
   );
 
-export function EditorScreen({ initialProject, save }: EditorScreenProps) {
+export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [showUpper, setShowUpper] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
@@ -40,6 +44,7 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
   const sceneRef = useRef<CuboroScene | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const queuedSignatureRef = useRef<string | null>(null);
   const evaluation = useMemo(() => evaluate(state.project), [state.project]);
   const autosave = useAutosave(state.project, save);
   const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
@@ -62,6 +67,17 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
     if (view === "3d") sceneRef.current?.rebuild(state.project, evaluation.route);
   }, [view, state.project, evaluation.route]);
 
+  useEffect(() => {
+    if (!sync) return;
+    const signature = JSON.stringify({
+      ...state.project,
+      revision: 0,
+      updatedAt: "",
+    });
+    if (queuedSignatureRef.current === signature) return;
+    queuedSignatureRef.current = signature;
+    sync.queue.enqueue(state.project);
+  }, [state.project, sync]);
   const onCellClick = (cell: Cell) => {
     const existing = placementAt(state.project.placements, cell);
     if (state.tool === "erase") {
@@ -226,6 +242,15 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
           {statusLabel}
         </span>
       </header>
+
+      {sync ? (
+        <SyncPanel
+          queue={sync.queue}
+          client={sync.client}
+          token={sync.token}
+          onUploaded={(revision) => dispatch({ type: "setRevision", revision })}
+        />
+      ) : null}
 
       <Toolbar
         tool={state.tool}

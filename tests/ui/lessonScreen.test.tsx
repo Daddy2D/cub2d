@@ -16,7 +16,7 @@ describe("LessonScreen", () => {
     fireEvent.click(getByRole("button", { name: /войти/i }));
     expect(await client.join).toHaveBeenCalledWith("ABC123", "Аня");
     await waitFor(() =>
-      expect(onJoined).toHaveBeenCalledWith(expect.objectContaining({ id: "l1" }), "tok", "p1"),
+      expect(onJoined).toHaveBeenCalledWith(expect.objectContaining({ id: "l1" }), "tok", "p1", "Аня"),
     );
   });
 });

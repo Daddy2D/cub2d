@@ -10,16 +10,43 @@ export interface FlushResult {
   uploaded: number;
   pending: number;
   conflict: boolean;
+  revision?: number;
 }
 
+const STORAGE_KEY = "cuboro-sync-queue";
+
 export class SyncQueue {
-  private items: QueueItem[] = [];
+  private items: QueueItem[];
+
+  constructor() {
+    this.items = this.load();
+  }
+
+  private load(): QueueItem[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as QueueItem[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private persist(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+    } catch {
+      // Storage may be unavailable; the in-memory queue still works.
+    }
+  }
 
   enqueue(project: Project): void {
     const existing = this.items.findIndex((item) => item.project.id === project.id);
     const next = { project, baseRevision: project.revision };
     if (existing >= 0) this.items[existing] = next;
     else this.items.push(next);
+    this.persist();
   }
 
   pending(): number {
@@ -32,12 +59,15 @@ export class SyncQueue {
   ): Promise<FlushResult> {
     let uploaded = 0;
     let conflict = false;
+    let revision: number | undefined;
     while (this.items.length > 0) {
       const item = this.items[0];
       try {
-        await client.upload(item.project, token, item.baseRevision);
+        const result = await client.upload(item.project, token, item.baseRevision);
+        revision = result.revision;
         this.items.shift();
         uploaded += 1;
+        this.persist();
       } catch (error) {
         const code = (error as { code?: string }).code;
         if (code === "conflict") {
@@ -46,6 +76,6 @@ export class SyncQueue {
         break;
       }
     }
-    return { uploaded, pending: this.items.length, conflict };
+    return { uploaded, pending: this.items.length, conflict, revision };
   }
 }

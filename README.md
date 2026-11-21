@@ -1,0 +1,52 @@
+# CUBORO Browser
+
+Офлайн-инструмент для уроков CUBORO: послойная 2D-схема, проверка маршрута шарика, счёт, печать на А4 и упрощённый 3D-вид. Опционально — локальный сервер учителя для сбора работ по классу.
+
+## Требования
+
+- Node.js 24 LTS для сборки и сервера.
+- Браузер Chrome/Edge/Firefox с WebGL для 3D.
+
+## Разработка
+
+```bash
+npm install
+npm run dev
+```
+
+## Проверки
+
+```bash
+npm test          # Vitest: домен, UI, сервер
+npm run build     # TypeScript + PWA
+npm run test:e2e  # Playwright: редактор, печать, 3D, офлайн, LAN
+```
+
+Перед e2e соберите сервер: `npm run build:server`.
+
+## Портативный сервер учителя
+
+```bash
+npm run build
+npm run build:server
+npm run package:server
+```
+
+Готовая папка — `release/cuboro-server`. Запуск: `start.cmd`. Инструкция: `docs/teacher-guide.md`.
+
+## Структура
+
+- `src/domain` — кубики, ориентации, маршрут, счёт, проверка.
+- `src/render2d` — SVG-схема.
+- `src/render3d` — Three.js.
+- `src/print` — бланки А4.
+- `src/ui` — редактор, урок, синхронизация.
+- `server` — Fastify + SQLite.
+- `shared` — Zod-схемы проекта и урока.
+- `docs/superpowers/specs` — дизайн; `docs/superpowers/plans` — план и пилот.
+
+## Данные
+
+- В браузере: IndexedDB `cuboro`.
+- На сервере: `cuboro.sqlite` рядом с `start.cmd`.
+- Резервная копия: экспорт `.cuboro.json` или копия SQLite при остановленном сервере.

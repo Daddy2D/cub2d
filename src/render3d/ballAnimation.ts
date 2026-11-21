@@ -82,7 +82,7 @@ export class BallAnimator {
 
   setTime(t: number): void {
     const point = positionAt(this.path, t);
-    this.mesh.position.set(point.x, point.z + 0.18, point.y);
+    this.mesh.position.set(point.x, point.z + 0.18, -point.y);
   }
 
   dispose(): void {
