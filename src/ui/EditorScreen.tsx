@@ -1,4 +1,4 @@
-import { useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { Cell, Placement, Project, Side } from "../../shared/schema";
 import { createEditorState, editorReducer } from "../domain/editor";
 import { evaluate } from "../domain/evaluate";
@@ -6,6 +6,7 @@ import { usage as inventoryUsage } from "../domain/inventory";
 import { chooseForm, type PrintOptions } from "../print/layout";
 import { PrintView } from "../print/PrintView";
 import { LevelCanvas } from "../render2d/LevelCanvas";
+import { CuboroScene } from "../render3d/CuboroScene";
 import { Inspector } from "./Inspector";
 import { LevelBar } from "./LevelBar";
 import { Palette } from "./Palette";
@@ -26,16 +27,37 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
 export function EditorScreen({ initialProject, save }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [showUpper, setShowUpper] = useState(false);
-  const [view, setView] = useState<"editor" | "print">("editor");
+  const [view, setView] = useState<"editor" | "print" | "3d">("editor");
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
     form: chooseForm(initialProject),
     color: true,
     includeCheck: false,
   });
+  const [webglError, setWebglError] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const sceneRef = useRef<CuboroScene | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
   const evaluation = useMemo(() => evaluate(state.project), [state.project]);
   const autosave = useAutosave(state.project, save);
   const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
   const usage = inventoryUsage(state.project);
+
+  useEffect(() => {
+    if (view !== "3d" || !canvasRef.current) return;
+    const scene = new CuboroScene(canvasRef.current, state.project, evaluation.route);
+    sceneRef.current = scene;
+    setWebglError(!scene.available);
+    return () => {
+      scene.dispose();
+      sceneRef.current = null;
+    };
+    // The scene is recreated only when entering the 3D view; project changes use rebuild.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  useEffect(() => {
+    if (view === "3d") sceneRef.current?.rebuild(state.project, evaluation.route);
+  }, [view, state.project, evaluation.route]);
 
   const onCellClick = (cell: Cell) => {
     const existing = placementAt(state.project.placements, cell);
@@ -128,6 +150,47 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
     );
   }
 
+  if (view === "3d") {
+    return (
+      <div className="view3d-shell">
+        <div className="print-toolbar no-print">
+          <button type="button" onClick={() => setView("editor")}>
+            Назад
+          </button>
+          <button type="button" onClick={() => sceneRef.current?.play()}>
+            Играть
+          </button>
+          <button type="button" onClick={() => sceneRef.current?.pause()}>
+            Пауза
+          </button>
+          <button type="button" onClick={() => sceneRef.current?.restart()}>
+            Сначала
+          </button>
+          <label>
+            Скорость
+            <select
+              value={speed}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                setSpeed(value);
+                sceneRef.current?.setSpeed(value);
+              }}
+            >
+              <option value={0.5}>0.5×</option>
+              <option value={1}>1×</option>
+              <option value={2}>2×</option>
+            </select>
+          </label>
+        </div>
+        {webglError ? (
+          <div className="webgl-fallback">3D недоступен, схема работает.</div>
+        ) : (
+          <div ref={canvasRef} className="view3d-canvas" data-testid="view3d-canvas" />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="editor-shell">
       <header className="editor-header">
@@ -156,6 +219,7 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
           if (selected) dispatch({ type: "erase", id: selected.id });
         }}
         onPrint={() => setView("print")}
+        on3D={() => setView("3d")}
       />
 
       <div className="editor-body">

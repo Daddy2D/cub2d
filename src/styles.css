@@ -314,6 +314,36 @@ button.active {
   align-items: center;
 }
 
+.view3d-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.view3d-canvas {
+  flex: 1;
+  min-height: 520px;
+  background: #eef3f8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.view3d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.webgl-fallback {
+  padding: 24px;
+  background: #fff;
+  border-radius: 10px;
+  color: #8e2b22;
+  font-weight: 700;
+}
+
 @media (max-width: 980px) {
   .editor-body {
     grid-template-columns: 70px minmax(0, 1fr);
