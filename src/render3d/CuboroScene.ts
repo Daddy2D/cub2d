@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Project } from "../../shared/schema";
 import type { RouteResult } from "../domain/solver";
+import { BallAnimator, buildBallPath, type BallPath } from "./ballAnimation";
 import { buildSceneGraph } from "./sceneGraph";
 
 const disposeObject = (object: THREE.Object3D): void => {
@@ -28,6 +29,13 @@ export class CuboroScene {
   private observer: ResizeObserver | null = null;
   private project: Project;
   private route: RouteResult;
+  private ball: THREE.Mesh | null = null;
+  private ballPath: BallPath | null = null;
+  private animator: BallAnimator | null = null;
+  private playing = false;
+  private time = 0;
+  private speed = 1;
+  private clock = new THREE.Clock();
 
   constructor(
     private container: HTMLElement,
@@ -85,22 +93,36 @@ export class CuboroScene {
     }
     this.graph = buildSceneGraph(project, route);
     this.scene.add(this.graph);
+    this.ball = null;
+    this.graph.traverse((child) => {
+      if (child.userData.kind === "ball") this.ball = child as THREE.Mesh;
+    });
+    this.ballPath = buildBallPath(route);
+    this.animator = this.ball ? new BallAnimator(this.ball, this.ballPath) : null;
+    this.time = 0;
+    this.playing = false;
+    this.animator?.setTime(0);
   }
 
   play(): void {
-    // Ball animation is wired in the animation task.
+    if (!this.animator || !this.ballPath || this.ballPath.points.length === 0) return;
+    if (this.time >= 1) this.time = 0;
+    this.playing = true;
+    this.clock.getDelta();
   }
 
   pause(): void {
-    // Ball animation is wired in the animation task.
+    this.playing = false;
   }
 
   restart(): void {
-    // Ball animation is wired in the animation task.
+    this.playing = false;
+    this.time = 0;
+    this.animator?.setTime(0);
   }
 
-  setSpeed(_speed: number): void {
-    // Ball animation is wired in the animation task.
+  setSpeed(speed: number): void {
+    this.speed = speed;
   }
 
   private resize(): void {
@@ -114,6 +136,12 @@ export class CuboroScene {
 
   private animate = (): void => {
     this.frame = requestAnimationFrame(this.animate);
+    const delta = this.clock.getDelta();
+    if (this.playing && this.animator && this.ballPath && this.ballPath.duration > 0) {
+      this.time = Math.min(1, this.time + (delta * this.speed) / this.ballPath.duration);
+      this.animator.setTime(this.time);
+      if (this.time >= 1) this.playing = false;
+    }
     this.controls?.update();
     if (this.renderer) this.renderer.render(this.scene, this.camera);
   };
@@ -122,6 +150,7 @@ export class CuboroScene {
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
     this.controls?.dispose();
+    this.animator?.dispose();
     if (this.graph) disposeObject(this.graph);
     this.renderer?.dispose();
     if (this.renderer?.domElement.parentElement) {
