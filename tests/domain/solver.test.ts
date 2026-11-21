@@ -1,0 +1,105 @@
+import { describe, it, expect } from "vitest";
+import { solve, stateKey, visitedLoop } from "../../src/domain/solver";
+import { makeProject } from "../fixtures";
+
+const start = (placementId: string, side: any = "W") => ({ placementId, side });
+
+describe("solver", () => {
+  it("starts on 11 from the west, drops, and exits into the east tunnel", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "n", type: 2, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "mk", type: "MK", cell: { col: 3, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.segments.some((s) => s.kind === "drop" && s.placementId === "s")).toBe(true);
+    expect(r.touches.s).toBe(1);
+    expect(r.touches.n).toBeGreaterThanOrEqual(1);
+  });
+  it("12 exits east into a lower neighbour groove", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "n", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "m", type: 2, cell: { col: 3, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.touches.s).toBe(1);
+    expect(r.touches.n).toBeGreaterThanOrEqual(1);
+  });
+  it("7 descends into a lower south groove", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sevenbase", type: 1, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 2, level: 1 }, rotation: 90, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.segments.some((x) => x.kind === "drop" || x.kind === "tunnel")).toBe(true);
+  });
+  it("reports a fall when a groove has no neighbour", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors[0].code).toBe("fall");
+  });
+  it("reports a missing start", () => {
+    const r = solve(makeProject([]));
+    expect(r.errors[0].code).toBe("no-start");
+  });
+  it("reports an invalid start on cube 2", () => {
+    const p = makeProject([{ id: "a", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false }], { start: start("a") });
+    expect(solve(p).errors[0].code).toBe("start-invalid");
+  });
+  it("finishes on MK", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "mk", type: "MK", cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.finish?.kind).toBe("mk");
+  });
+  it("finishes on the table after a drop to level 1", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "base", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    expect(solve(p).finish?.kind).toBe("surface");
+  });
+  it("detects a repeated directed state as a loop", () => {
+    const visited = new Set<string>();
+    const key = stateKey("a", "g1", "E");
+    expect(visitedLoop(visited, key)).toBe(false);
+    visited.add(key);
+    expect(visitedLoop(visited, key)).toBe(true);
+  });
+  it("passes an invisible groove and touches both cubes", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "up", type: 3, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: true },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.touches.low).toBe(1);
+    expect(r.touches.up).toBe(1);
+  });
+  it("blocks a covered groove without a matching bottom groove", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "up", type: 4, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    expect(solve(p).errors[0].code).toBe("blocked");
+  });
+  it("builds a stable directed state key", () => {
+    expect(stateKey("a", "g1", "E")).toBe(stateKey("a", "g1", "E"));
+    expect(stateKey("a", "g1", "E")).not.toBe(stateKey("a", "g1", "W"));
+  });
+});
