@@ -28,6 +28,18 @@ describe("solver", () => {
     expect(r.touches.s).toBe(1);
     expect(r.touches.n).toBeGreaterThanOrEqual(1);
   });
+  it("does not depend on the order cubes were placed", () => {
+    const placements = [
+      { id: "s", type: 11 as const, cell: { col: 1, row: 1, level: 2 }, rotation: 0 as const, flipped: false },
+      { id: "n", type: 2 as const, cell: { col: 2, row: 1, level: 2 }, rotation: 0 as const, flipped: false },
+      { id: "mk", type: "MK" as const, cell: { col: 3, row: 1, level: 2 }, rotation: 0 as const, flipped: false },
+    ];
+    const forward = makeProject(placements, { start: start("s") });
+    const reversed = makeProject([...placements].reverse(), { start: start("s") });
+    expect(solve(forward).finish?.kind).toBe("mk");
+    expect(solve(reversed).finish?.kind).toBe("mk");
+    expect(solve(reversed).errors).toEqual([]);
+  });
   it("12 aims its drop to a lower groove after rotation", () => {
     const p = makeProject([
       { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 90, flipped: false },
