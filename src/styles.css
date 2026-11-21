@@ -297,6 +297,23 @@ button.active {
   padding: 6px 10px;
 }
 
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  background: #fff;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.print-toolbar label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
 @media (max-width: 980px) {
   .editor-body {
     grid-template-columns: 70px minmax(0, 1fr);

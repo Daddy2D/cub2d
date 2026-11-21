@@ -27,4 +27,9 @@ describe("EditorScreen", () => {
     fireEvent.click(getByRole("button", { name: "Старт" }));
     expect(getByTestId("workspace-status").textContent).toMatch(/не работает/i);
   });
+  it("opens the print view", () => {
+    const { getByRole, container } = render(<EditorScreen initialProject={makeProject([])} save={save} />);
+    fireEvent.click(getByRole("button", { name: "Печать" }));
+    expect(container.querySelector("[data-sheet]")).toBeTruthy();
+  });
 });

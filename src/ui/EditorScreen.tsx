@@ -3,6 +3,8 @@ import type { Cell, Placement, Project, Side } from "../../shared/schema";
 import { createEditorState, editorReducer } from "../domain/editor";
 import { evaluate } from "../domain/evaluate";
 import { usage as inventoryUsage } from "../domain/inventory";
+import { chooseForm, type PrintOptions } from "../print/layout";
+import { PrintView } from "../print/PrintView";
 import { LevelCanvas } from "../render2d/LevelCanvas";
 import { Inspector } from "./Inspector";
 import { LevelBar } from "./LevelBar";
@@ -24,6 +26,12 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
 export function EditorScreen({ initialProject, save }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [showUpper, setShowUpper] = useState(false);
+  const [view, setView] = useState<"editor" | "print">("editor");
+  const [printOptions, setPrintOptions] = useState<PrintOptions>({
+    form: chooseForm(initialProject),
+    color: true,
+    includeCheck: false,
+  });
   const evaluation = useMemo(() => evaluate(state.project), [state.project]);
   const autosave = useAutosave(state.project, save);
   const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
@@ -73,6 +81,53 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
   const statusLabel = evaluation.status === "working" ? "Работает" : "Не работает";
   const noFinish = Boolean(state.project.start) && !evaluation.route.finish;
 
+  if (view === "print") {
+    return (
+      <div className="print-screen">
+        <div className="print-toolbar no-print">
+          <button type="button" onClick={() => setView("editor")}>
+            Назад
+          </button>
+          <label>
+            Бланк
+            <select
+              value={printOptions.form}
+              onChange={(event) =>
+                setPrintOptions((options) => ({ ...options, form: Number(event.target.value) as PrintOptions["form"] }))
+              }
+            >
+              <option value={1}>1</option>
+              <option value={2}>2</option>
+              <option value={4}>4</option>
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={printOptions.color}
+              onChange={(event) => setPrintOptions((options) => ({ ...options, color: event.target.checked }))}
+            />
+            Цвет
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={printOptions.includeCheck}
+              onChange={(event) => setPrintOptions((options) => ({ ...options, includeCheck: event.target.checked }))}
+            />
+            Печатать проверку
+          </label>
+        </div>
+        <PrintView
+          project={state.project}
+          route={evaluation.route}
+          options={printOptions}
+          onPrint={() => window.print()}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="editor-shell">
       <header className="editor-header">
@@ -100,6 +155,7 @@ export function EditorScreen({ initialProject, save }: EditorScreenProps) {
         onDelete={() => {
           if (selected) dispatch({ type: "erase", id: selected.id });
         }}
+        onPrint={() => setView("print")}
       />
 
       <div className="editor-body">

@@ -1,0 +1,134 @@
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.print-root {
+  background: #fff;
+  color: #111;
+}
+
+.print-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  background: #eef3f8;
+}
+
+.print-warning {
+  color: #8e2b22;
+  font-weight: 700;
+}
+
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 10mm;
+  page-break-after: always;
+  position: relative;
+  background: #fff;
+  overflow: hidden;
+}
+
+.sheet:last-child {
+  page-break-after: auto;
+}
+
+.sheet-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 8mm;
+  font-size: 10pt;
+  border-bottom: 0.3mm solid #333;
+  padding-bottom: 3mm;
+}
+
+.sheet-number {
+  grid-column: 2;
+  text-align: right;
+  font-weight: 700;
+}
+
+.sheet-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8mm;
+  margin-top: 5mm;
+  align-items: flex-start;
+}
+
+.slot {
+  break-inside: avoid;
+}
+
+.slot-level {
+  font-size: 9pt;
+  font-weight: 700;
+  margin-bottom: 1mm;
+}
+
+.print-grid {
+  display: block;
+  max-width: 100%;
+  max-height: 120mm;
+}
+
+.sheet-check {
+  position: absolute;
+  left: 10mm;
+  bottom: 18mm;
+  font-size: 9pt;
+}
+
+.sheet-footer {
+  position: absolute;
+  left: 10mm;
+  right: 10mm;
+  bottom: 7mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  font-size: 7.5pt;
+  border-top: 0.2mm solid #aaa;
+  padding-top: 2mm;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3mm;
+}
+
+.sheet-coords {
+  max-width: 70mm;
+  text-align: right;
+  color: #444;
+}
+
+.bw .sheet,
+.bw .print-grid {
+  filter: grayscale(1);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+}
+
+@media screen {
+  .sheet {
+    margin: 12px auto;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  }
+}
