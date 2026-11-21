@@ -35,7 +35,7 @@ export function LevelCanvas({
       viewBox={`0 0 ${width} ${height}`}
       width="100%"
       height="100%"
-      role="img"
+      role="group"
       aria-label={`Уровень ${level}`}
       data-level={level}
     >

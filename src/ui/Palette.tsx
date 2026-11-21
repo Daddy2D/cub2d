@@ -21,10 +21,10 @@ export function Palette({ usage, selectedType, setProfile, onSelect }: PalettePr
             key={String(type)}
             type="button"
             data-type={String(type)}
-            aria-label={`Кубик ${type === "MK" ? "MK" : type}`}
             className={selectedType === type ? "palette-item selected" : "palette-item"}
             onClick={() => onSelect(type)}
           >
+            <span className="sr-only">Кубик {type === "MK" ? "MK" : type}</span>
             <span className="palette-symbol">{symbol}</span>
             <span className={left < 0 ? "palette-left negative" : "palette-left"}>{left}</span>
           </button>

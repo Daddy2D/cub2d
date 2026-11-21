@@ -1,5 +1,5 @@
 import type { Cell, Project } from "../../shared/schema";
-import { levelBounds, buildPrintPages, type PrintOptions } from "./layout";
+import { buildPrintPages, type PrintOptions } from "./layout";
 import { CubeSymbol } from "../render2d/CubeSymbol";
 import type { RouteResult } from "../domain/solver";
 import "./print.css";
@@ -13,13 +13,20 @@ export interface PrintViewProps {
 
 const CELL = 100;
 
-function SlotGrid({ project, level, route }: { project: Project; level: number; route: RouteResult }) {
-  const bounds = levelBounds(project, level);
-  const minCol = bounds.cols === 0 ? 1 : bounds.minCol;
-  const minRow = bounds.rows === 0 ? 1 : bounds.minRow;
+function SlotGrid({
+  project,
+  level,
+  route,
+  cols,
+  rows,
+}: {
+  project: Project;
+  level: number;
+  route: RouteResult;
+  cols: number;
+  rows: number;
+}) {
   const placements = project.placements.filter((p) => p.cell.level === level);
-  const cols = Math.max(1, bounds.cols);
-  const rows = Math.max(1, bounds.rows);
 
   return (
     <svg
@@ -39,7 +46,7 @@ function SlotGrid({ project, level, route }: { project: Project; level: number; 
       {placements.map((placement) => (
         <g
           key={placement.id}
-          transform={`translate(${(placement.cell.col - minCol) * CELL} ${(placement.cell.row - minRow) * CELL})`}
+          transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
         >
           <CubeSymbol
             type={placement.type}
@@ -57,9 +64,7 @@ function SlotGrid({ project, level, route }: { project: Project; level: number; 
       {route.segments.map((segment, index) => {
         const points = segment.path.filter((p) => p.z >= level - 1.01 && p.z <= level + 0.01);
         if (points.length < 2) return null;
-        const value = points
-          .map((p) => `${(p.x - (minCol - 1)) * CELL},${(-p.y - (minRow - 1)) * CELL}`)
-          .join(" ");
+        const value = points.map((p) => `${p.x * CELL},${-p.y * CELL}`).join(" ");
         return (
           <polyline
             key={`route-${index}`}
@@ -142,7 +147,7 @@ export function PrintView({ project, route, options, onPrint }: PrintViewProps) 
               .map((slot) => (
                 <div key={slot.slotIndex} className="slot">
                   <div className="slot-level">Уровень: {slot.level}</div>
-                  <SlotGrid project={project} level={slot.level!} route={route} />
+                  <SlotGrid project={project} level={slot.level!} route={route} cols={slot.cols} rows={slot.rows} />
                 </div>
               ))}
           </div>

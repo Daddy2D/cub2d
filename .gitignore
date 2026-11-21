@@ -3,5 +3,8 @@ dist/
 dist-server/
 .playwright/
 .superpowers/
+test-results/
+playwright-report/
 *.log
+*.sqlite
 
