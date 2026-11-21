@@ -24,7 +24,7 @@
 .sheet {
   width: 210mm;
   height: 297mm;
-  padding: 10mm;
+  padding: 6mm 8mm;
   page-break-after: always;
   position: relative;
   background: #fff;
@@ -39,9 +39,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2mm 8mm;
-  font-size: 10pt;
+  font-size: 9pt;
   border-bottom: 0.3mm solid #333;
-  padding-bottom: 3mm;
+  padding-bottom: 2mm;
 }
 
 .sheet-number {
@@ -53,8 +53,8 @@
 .sheet-body {
   display: flex;
   flex-wrap: wrap;
-  gap: 8mm;
-  margin-top: 5mm;
+  gap: 2mm;
+  margin-top: 3mm;
   align-items: flex-start;
 }
 
@@ -74,8 +74,8 @@
 
 .sheet-check {
   position: absolute;
-  left: 10mm;
-  bottom: 18mm;
+  left: 8mm;
+  bottom: 14mm;
   font-size: 9pt;
 }
 
@@ -88,9 +88,9 @@
 
 .sheet-footer {
   position: absolute;
-  left: 10mm;
-  right: 10mm;
-  bottom: 7mm;
+  left: 8mm;
+  right: 8mm;
+  bottom: 5mm;
   display: flex;
   justify-content: space-between;
   gap: 6mm;

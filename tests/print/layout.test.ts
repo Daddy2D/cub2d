@@ -32,4 +32,14 @@ describe("print layout", () => {
     const plan = buildPrintPages(p, { ...opts, form: 4 });
     expect(plan.pages[0].slots.filter((s) => s.level).length).toBe(1);
   });
+  it("gives each form-2 level its own page to avoid clipping", () => {
+    const p = makeProject([
+      { id: "a", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "b", type: 2, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { grid: { cols: 11, rows: 15 } });
+    const plan = buildPrintPages(p, { ...opts, form: 2 });
+    expect(plan.pages).toHaveLength(2);
+    expect(plan.pages[0].slots.filter((s) => s.level)).toHaveLength(1);
+    expect(plan.pages[1].slots.filter((s) => s.level)).toHaveLength(1);
+  });
 });

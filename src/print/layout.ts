@@ -99,6 +99,13 @@ export function buildPrintPages(project: Project, options: PrintOptions): PrintP
   for (let index = 0; index < bounds.length; index += 1) {
     const level = index + 1;
     const b = bounds[index];
+    if (options.form === 2) {
+      const page = emptyPage(pages.length + 1, 2);
+      const slot = page.slots.find((candidate) => b.cols <= candidate.cols && b.rows <= candidate.rows);
+      if (slot) slot.level = level;
+      pages.push(page);
+      continue;
+    }
     let page = pages.find((candidate) =>
       candidate.slots.some((slot) => slot.level === undefined && b.cols <= slot.cols && b.rows <= slot.rows),
     );

@@ -17,8 +17,8 @@ describe("notation", () => {
     const m = buildSymbolModel(2, { rotation: 0, flipped: false }, true);
     expect(m.top.some((c) => c.kind === "cover")).toBe(true);
   });
-  it("draws cube 3 top and bottom grooves", () => {
-    const m = buildSymbolModel(3, { rotation: 0, flipped: false }, false);
+  it("draws cube 3 bottom groove only when it is used as a cover", () => {
+    const m = buildSymbolModel(3, { rotation: 0, flipped: false }, true);
     expect(m.top.length).toBeGreaterThan(0);
     expect(m.bottom.length).toBeGreaterThan(0);
   });

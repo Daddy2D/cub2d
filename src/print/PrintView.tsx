@@ -43,6 +43,9 @@ function SlotGrid({
         <pattern id="hatch" patternUnits="userSpaceOnUse" width={6} height={6}>
           <path d="M 0 6 L 6 0" stroke="#9fc3e8" strokeWidth={1.2} />
         </pattern>
+        <marker id="print-arrow" markerWidth={8} markerHeight={8} refX={6} refY={3} orient="auto">
+          <path d="M 0 0 L 8 3 L 0 6 z" fill="#c0392b" />
+        </marker>
       </defs>
 
       {placements.map((placement) => (
@@ -95,6 +98,7 @@ function SlotGrid({
             stroke="#c0392b"
             strokeWidth={3}
             strokeDasharray={segment.kind === "tunnel" || segment.kind === "drop" ? "6 4" : undefined}
+            markerEnd={segment.kind === "tunnel" || segment.kind === "drop" ? "url(#print-arrow)" : undefined}
           />
         );
       })}

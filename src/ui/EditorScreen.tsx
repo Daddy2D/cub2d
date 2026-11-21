@@ -250,7 +250,9 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
           client={sync.client}
           token={sync.token}
           onUploaded={(revision) => dispatch({ type: "setRevision", revision })}
-          onServerProject={(project) => dispatch({ type: "replaceProject", project })}
+          onServerProject={(project, revision) =>
+            dispatch({ type: "replaceProject", project: { ...project, revision } })
+          }
         />
       ) : null}
 

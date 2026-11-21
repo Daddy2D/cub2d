@@ -51,7 +51,7 @@ export function buildSymbolModel(
   }));
 
   const bottom: DrawChannel[] = grooves.bottom
-    .filter(() => covered || type === 3)
+    .filter(() => covered)
     .map((channel) => ({
       d: channelPathToSvg(channel.path, 100),
       kind: "cover",

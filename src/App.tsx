@@ -61,8 +61,11 @@ export default function App() {
   const queueRef = useRef(new SyncQueue());
   const client = useMemo(() => createSyncClient(window.location.origin), []);
   const sync = useMemo(
-    () => (session ? { client, token: session.token, queue: queueRef.current } : undefined),
-    [session, client],
+    () =>
+      session && project?.id === session.projectId
+        ? { client, token: session.token, queue: queueRef.current }
+        : undefined,
+    [session, project, client],
   );
 
   useEffect(() => {

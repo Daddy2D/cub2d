@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Grid, Lesson, Project, ProjectSummary, SetProfile } from "../../shared/schema";
 import type { CreateLessonInput, SyncClient } from "../sync/client";
 
@@ -10,6 +10,29 @@ export interface LessonScreenProps {
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
+interface SavedTeacher {
+  token: string;
+  code?: string;
+}
+
+const loadTeacher = (): SavedTeacher | null => {
+  try {
+    const raw = sessionStorage.getItem("cuboro-teacher");
+    return raw ? (JSON.parse(raw) as SavedTeacher) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveTeacher = (value: SavedTeacher | null): void => {
+  try {
+    if (value) sessionStorage.setItem("cuboro-teacher", JSON.stringify(value));
+    else sessionStorage.removeItem("cuboro-teacher");
+  } catch {
+    // ignore unavailable session storage
+  }
+};
+
 export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenProps) {
   const [tab, setTab] = useState<"student" | "teacher">("student");
   const [code, setCode] = useState("");
@@ -18,12 +41,13 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
   const [loading, setLoading] = useState(false);
 
   const [password, setPassword] = useState("");
-  const [teacherToken, setTeacherToken] = useState<string | null>(null);
+  const [teacherToken, setTeacherToken] = useState<string | null>(() => loadTeacher()?.token ?? null);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(today());
   const [setProfile, setSetProfile] = useState<SetProfile>("standard54");
   const [gridKey, setGridKey] = useState("11x8");
-  const [createdCode, setCreatedCode] = useState<string | null>(null);
+  const [createdCode, setCreatedCode] = useState<string | null>(() => loadTeacher()?.code ?? null);
+  const [openCode, setOpenCode] = useState(() => loadTeacher()?.code ?? "");
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
 
   const join = async () => {
@@ -46,6 +70,7 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
     try {
       const token = await client.teacherLogin(password);
       setTeacherToken(token);
+      saveTeacher({ token, code: createdCode ?? undefined });
       setMessage("Вход выполнен");
     } catch {
       setMessage("Не удалось войти. Проверьте пароль и сервер.");
@@ -85,6 +110,12 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
     }
   };
 
+  useEffect(() => {
+    if (teacherToken && createdCode) void loadProjects(createdCode, teacherToken);
+    // Restore the teacher session once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const createLesson = async () => {
     if (!teacherToken) return;
     setLoading(true);
@@ -95,6 +126,8 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
     try {
       const lesson = await client.createLesson(input, teacherToken);
       setCreatedCode(lesson.code);
+      setOpenCode(lesson.code);
+      saveTeacher({ token: teacherToken, code: lesson.code });
       await loadProjects(lesson.code, teacherToken);
     } catch {
       setMessage("Не удалось создать урок");
@@ -152,6 +185,23 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
 
           {teacherToken ? (
             <>
+              <label>
+                Код урока
+                <input value={openCode} onChange={(event) => setOpenCode(event.target.value.toUpperCase())} />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  const code = openCode.trim().toUpperCase();
+                  setCreatedCode(code);
+                  saveTeacher({ token: teacherToken, code });
+                  void loadProjects(code, teacherToken);
+                }}
+                disabled={!openCode.trim()}
+              >
+                Открыть урок
+              </button>
+
               <h2>Новый урок</h2>
               <label>
                 Название урока

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Project } from "../../shared/schema";
 import type { SyncClient } from "../sync/client";
 import type { SyncQueue } from "../sync/queue";
@@ -8,13 +8,18 @@ export interface SyncPanelProps {
   client: Pick<SyncClient, "upload" | "getProject">;
   token: string;
   onUploaded: (revision: number) => void;
-  onServerProject?: (project: Project) => void;
+  onServerProject?: (project: Project, revision: number) => void;
 }
 
 export function SyncPanel({ queue, client, token, onUploaded, onServerProject }: SyncPanelProps) {
   const [status, setStatus] = useState<"local" | "sending" | "synced" | "conflict" | "error">("local");
   const [pending, setPending] = useState(queue.pending());
   const [conflictRevision, setConflictRevision] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setPending(queue.pending()), 500);
+    return () => window.clearInterval(timer);
+  }, [queue]);
 
   const sync = async () => {
     setStatus("sending");
@@ -38,7 +43,8 @@ export function SyncPanel({ queue, client, token, onUploaded, onServerProject }:
     if (!project || !onServerProject) return;
     try {
       const result = await client.getProject(project.id, token);
-      onServerProject(result.project);
+      onServerProject(result.project, result.revision);
+      queue.removeFirst();
       queue.removeFirst();
       setPending(queue.pending());
       setStatus("synced");
