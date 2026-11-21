@@ -19,13 +19,13 @@ const STORAGE_KEY = "cuboro-sync-queue";
 export class SyncQueue {
   private items: QueueItem[];
 
-  constructor() {
+  constructor(private storageKey = STORAGE_KEY) {
     this.items = this.load();
   }
 
   private load(): QueueItem[] {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(this.storageKey);
       if (!raw) return [];
       const parsed = JSON.parse(raw) as QueueItem[];
       return Array.isArray(parsed) ? parsed : [];
@@ -36,7 +36,7 @@ export class SyncQueue {
 
   private persist(): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+      localStorage.setItem(this.storageKey, JSON.stringify(this.items));
     } catch {
       // Storage may be unavailable; the in-memory queue still works.
     }

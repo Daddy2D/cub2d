@@ -45,7 +45,6 @@ export function SyncPanel({ queue, client, token, onUploaded, onServerProject }:
       const result = await client.getProject(project.id, token);
       onServerProject(result.project, result.revision);
       queue.removeFirst();
-      queue.removeFirst();
       setPending(queue.pending());
       setStatus("synced");
     } catch {

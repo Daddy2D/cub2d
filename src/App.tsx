@@ -58,14 +58,17 @@ export default function App() {
   const [mode, setMode] = useState<"local" | "lesson">("local");
   const [session, setSession] = useState<SavedSession | null>(() => loadSession());
   const repoRef = useRef<ProjectRepo | null>(null);
-  const queueRef = useRef(new SyncQueue());
+  const queue = useMemo(
+    () => new SyncQueue(session ? `cuboro-sync-queue:${session.projectId}` : undefined),
+    [session?.projectId],
+  );
   const client = useMemo(() => createSyncClient(window.location.origin), []);
   const sync = useMemo(
     () =>
       session && project?.id === session.projectId
-        ? { client, token: session.token, queue: queueRef.current }
+        ? { client, token: session.token, queue }
         : undefined,
-    [session, project, client],
+    [session, project, client, queue],
   );
 
   useEffect(() => {
