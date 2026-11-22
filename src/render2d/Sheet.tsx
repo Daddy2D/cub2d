@@ -77,6 +77,29 @@ export function Sheet({
           </marker>
         </defs>
 
+        {Array.from({ length: rows + 1 }, (_, index) => (
+          <line
+            key={`h-${index}`}
+            x1={0}
+            y1={index * CELL}
+            x2={cols * CELL}
+            y2={index * CELL}
+            stroke="#cfd8e3"
+            strokeWidth={1}
+          />
+        ))}
+        {Array.from({ length: cols + 1 }, (_, index) => (
+          <line
+            key={`v-${index}`}
+            x1={index * CELL}
+            y1={0}
+            x2={index * CELL}
+            y2={rows * CELL}
+            stroke="#cfd8e3"
+            strokeWidth={1}
+          />
+        ))}
+
         {mode === "stacked" && showLowerShadows
           ? below.map((placement) => (
               <rect
@@ -195,29 +218,6 @@ export function Sheet({
           >
             {String.fromCharCode(65 + index)}
           </text>
-        ))}
-
-        {Array.from({ length: rows + 1 }, (_, index) => (
-          <line
-            key={`h-${index}`}
-            x1={0}
-            y1={index * CELL}
-            x2={cols * CELL}
-            y2={index * CELL}
-            stroke="#cfd8e3"
-            strokeWidth={1}
-          />
-        ))}
-        {Array.from({ length: cols + 1 }, (_, index) => (
-          <line
-            key={`v-${index}`}
-            x1={index * CELL}
-            y1={0}
-            x2={index * CELL}
-            y2={rows * CELL}
-            stroke="#cfd8e3"
-            strokeWidth={1}
-          />
         ))}
 
         {Array.from({ length: rows }, (_, rowIndex) =>
