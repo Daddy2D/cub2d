@@ -357,7 +357,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         onLevel={(level) => dispatch({ type: "setLevel", level })}
         onAddLevel={() => dispatch({ type: "addLevel" })}
         onRemoveLevel={() => dispatch({ type: "removeLevel" })}
-        onShowWarnings={() => {}}
+        onShowWarnings={() => document.querySelector(".warnings")?.scrollIntoView({ behavior: "smooth" })}
       />
 
       <Warnings errors={evaluation.errors} noFinish={noFinish} onFocus={onFocus} />
