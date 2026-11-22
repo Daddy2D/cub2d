@@ -32,6 +32,7 @@ export function CubeIcon({
     <button
       type="button"
       className="cube-icon-button"
+      title={title ?? `Кубик ${type === "MK" ? "MK" : type}`}
       aria-label={title ?? `${model.symbol}${count !== undefined ? count : ""} Кубик ${type === "MK" ? "MK" : type}`}
       onClick={onClick}
       style={{ padding: 0, border: 0, background: "transparent", cursor: onClick ? "pointer" : "default" }}
