@@ -33,16 +33,16 @@ describe("world connections", () => {
     ]));
     expect(findConnections(w).some((x) => x.kind === "cover")).toBe(false);
   });
-  it("connects 7's descending tunnel to a lower west groove", () => {
+  it("connects 7's descending tunnel to a lower east groove", () => {
     const w = buildWorld(project([
       { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
-      { id: "low", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 3, row: 1, level: 1 }, rotation: 0, flipped: false },
     ]));
     expect(findConnections(w).some((x) => x.kind === "descent")).toBe(true);
   });
   it("transforms a rotated 7 exit side before matching", () => {
     const w = buildWorld(project([
-      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 270, flipped: false },
+      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 90, flipped: false },
       { id: "low", type: 2, cell: { col: 2, row: 2, level: 1 }, rotation: 90, flipped: false },
     ]));
     expect(findConnections(w).some((x) => x.kind === "descent")).toBe(true);

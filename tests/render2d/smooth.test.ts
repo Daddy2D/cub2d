@@ -9,7 +9,7 @@ describe("smooth paths", () => {
     const d = smoothPath([{ x: 0, y: 0.5, z: 1 }, { x: 0.15, y: 0.15, z: 1 }, { x: 0.5, y: 0, z: 1 }], 100);
     expect(d).toContain("Q");
   });
-  it("places the curve control at the outer tangent corner", () => {
+  it("bows a quarter arc toward the cell centre", () => {
     const d = smoothPath(
       [
         { x: 0.5, y: 1, z: 1 },
@@ -18,7 +18,7 @@ describe("smooth paths", () => {
       ],
       100,
     );
-    expect(d).toBe("M 50 100 Q 100 100 100 50");
+    expect(d).toBe("M 50 100 Q 50 50 100 50");
   });
   it("rounds route corners without changing the endpoints", () => {
     const d = roundedRoute([{ x: 0, y: 0.5, z: 1 }, { x: 0.5, y: 0.5, z: 1 }, { x: 0.5, y: 0, z: 1 }], 100, 8);

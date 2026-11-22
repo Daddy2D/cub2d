@@ -18,14 +18,16 @@ const sidePoint = (side: Side, z: number): Vec3 => {
 
 const port = (side: Side, surface: PortSpec["surface"]): PortSpec => ({ side, surface });
 
-/** Midpoint of the quarter arc joining two adjacent sides at height z. */
+/** Midpoint of the quarter arc that bows toward the cube centre. */
 const arcMid = (from: Side, to: Side, z: number): Vec3 => {
   const a = sidePoint(from, z);
   const b = sidePoint(to, z);
-  const dx = (a.x + b.x) / 2 - 0.5;
-  const dy = (a.y + b.y) / 2 - 0.5;
+  const cornerX = from === "E" || to === "E" ? 1 : 0;
+  const cornerY = from === "S" || to === "S" ? 0 : 1;
+  const dx = a.x - cornerX + (b.x - cornerX);
+  const dy = a.y - cornerY + (b.y - cornerY);
   const length = Math.hypot(dx, dy) || 1;
-  return point(0.5 + (dx / length) * 0.5, 0.5 + (dy / length) * 0.5, z);
+  return point(cornerX + (dx / length) * 0.5, cornerY + (dy / length) * 0.5, z);
 };
 
 const straight = (
@@ -165,9 +167,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 5,
     symbol: "5",
     name: "Поворотный жёлоб влево + туннель",
-    topGrooves: [curve("top", "groove", "top", 1, "W", "N", "curve-left")],
+    topGrooves: [curve("top", "groove", "top", 1, "S", "W", "curve-left")],
     bottomGrooves: [],
-    tunnels: [straight("tunnel", "tunnel", "mid", 0.5, "W", "E")],
+    tunnels: [straight("tunnel", "tunnel", "mid", 0.5, "S", "N")],
     drop: null,
     maxTouches: 2,
   }),
@@ -175,9 +177,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 6,
     symbol: "6",
     name: "Поворотный жёлоб вправо + туннель",
-    topGrooves: [curve("top", "groove", "top", 1, "W", "S", "curve-right")],
+    topGrooves: [curve("top", "groove", "top", 1, "S", "E", "curve-right")],
     bottomGrooves: [],
-    tunnels: [straight("tunnel", "tunnel", "mid", 0.5, "W", "E")],
+    tunnels: [straight("tunnel", "tunnel", "mid", 0.5, "S", "N")],
     drop: null,
     maxTouches: 2,
   }),
@@ -185,9 +187,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 7,
     symbol: "7",
     name: "Жёлоб влево + поворотный туннель вправо",
-    topGrooves: [curve("top", "groove", "top", 1, "E", "S", "curve-left")],
+    topGrooves: [curve("top", "groove", "top", 1, "S", "W", "curve-left")],
     bottomGrooves: [],
-    tunnels: [descendingTunnel("tunnel", "N", "W", "curve-right")],
+    tunnels: [descendingTunnel("tunnel", "S", "E", "curve-right")],
     drop: null,
     maxTouches: 2,
   }),
@@ -195,9 +197,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 8,
     symbol: "8",
     name: "Жёлоб вправо + поворотный туннель влево",
-    topGrooves: [curve("top", "groove", "top", 1, "W", "S", "curve-right")],
+    topGrooves: [curve("top", "groove", "top", 1, "S", "E", "curve-right")],
     bottomGrooves: [],
-    tunnels: [descendingTunnel("tunnel", "N", "E", "curve-left")],
+    tunnels: [descendingTunnel("tunnel", "S", "W", "curve-left")],
     drop: null,
     maxTouches: 2,
   }),
@@ -205,9 +207,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 9,
     symbol: "9",
     name: "Прямой жёлоб + поворотный туннель вправо",
-    topGrooves: [straight("top", "groove", "top", 1, "W", "E")],
+    topGrooves: [straight("top", "groove", "top", 1, "S", "N")],
     bottomGrooves: [],
-    tunnels: [descendingTunnel("tunnel", "N", "W", "curve-right")],
+    tunnels: [descendingTunnel("tunnel", "S", "E", "curve-right")],
     drop: null,
     maxTouches: 2,
   }),
@@ -215,9 +217,9 @@ export const CUBES: Record<CubeTypeId, CubeSpec> = {
     type: 10,
     symbol: "10",
     name: "Прямой жёлоб + поворотный туннель влево",
-    topGrooves: [straight("top", "groove", "top", 1, "W", "E")],
+    topGrooves: [straight("top", "groove", "top", 1, "S", "N")],
     bottomGrooves: [],
-    tunnels: [descendingTunnel("tunnel", "N", "E", "curve-left")],
+    tunnels: [descendingTunnel("tunnel", "S", "W", "curve-left")],
     drop: null,
     maxTouches: 2,
   }),

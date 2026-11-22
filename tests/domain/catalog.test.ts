@@ -15,19 +15,26 @@ describe("cube catalog", () => {
   it("cube 12 exits into a lower groove on the east", () => {
     expect(getCube(12).drop?.exit).toEqual({ side: "E", levelDelta: -1, target: "groove" });
   });
-  it("descending tunnels 7/9 turn north to west and 8/10 north to east", () => {
-    for (const type of [7, 9] as const) {
-      expect(getCube(type).tunnels[0].ports.map((p) => p.side)).toEqual(["N", "W"]);
-      expect(getCube(type).tunnels[0].exit).toEqual({ side: "W", levelDelta: -1, target: "groove" });
-    }
-    for (const type of [8, 10] as const) {
-      expect(getCube(type).tunnels[0].ports.map((p) => p.side)).toEqual(["N", "E"]);
-      expect(getCube(type).tunnels[0].exit).toEqual({ side: "E", levelDelta: -1, target: "groove" });
+  it("5/6 turn from south and keep a straight south–north tunnel", () => {
+    for (const [type, side] of [[5, "W"], [6, "E"]] as const) {
+      expect(getCube(type).topGrooves[0].ports.map((p) => p.side).sort()).toEqual([side, "S"].sort());
+      expect(getCube(type).tunnels[0].ports.map((p) => p.side).sort()).toEqual(["N", "S"]);
     }
   });
-  it("7 and 8 have mirrored curved grooves", () => {
-    expect(getCube(7).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["E", "S"]);
-    expect(getCube(8).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["S", "W"]);
+  it("7/8 turn from south and their tunnels descend south to east/west", () => {
+    expect(getCube(7).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["S", "W"]);
+    expect(getCube(7).tunnels[0].ports.map((p) => p.side)).toEqual(["S", "E"]);
+    expect(getCube(7).tunnels[0].exit).toEqual({ side: "E", levelDelta: -1, target: "groove" });
+    expect(getCube(8).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["E", "S"]);
+    expect(getCube(8).tunnels[0].ports.map((p) => p.side)).toEqual(["S", "W"]);
+    expect(getCube(8).tunnels[0].exit).toEqual({ side: "W", levelDelta: -1, target: "groove" });
+  });
+  it("9/10 run straight south–north and their tunnels descend to east/west", () => {
+    for (const [type, side] of [[9, "E"], [10, "W"]] as const) {
+      expect(getCube(type).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["N", "S"]);
+      expect(getCube(type).tunnels[0].ports.map((p) => p.side)).toEqual(["S", side]);
+      expect(getCube(type).tunnels[0].exit).toEqual({ side, levelDelta: -1, target: "groove" });
+    }
   });
   it("cube 1 is U with zero touches and MK is a sink", () => {
     expect(getCube(1).symbol).toBe("U");

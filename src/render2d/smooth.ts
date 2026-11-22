@@ -3,17 +3,16 @@ import type { Vec3 } from "../domain/types";
 const fmt = (value: number): string => String(Math.round(value * 100) / 100);
 
 /**
- * Control point for a quarter-arc channel: the intersection of the tangents at
- * both ends. Of the two rectangle corners, the one nearer the arc midpoint is
- * the outer corner and keeps the join tangent perpendicular to the cell edge.
+ * Control point for a quarter-arc channel: the centre of its cell. The arc
+ * starts and ends at side centres and bows toward the cell centre, not the
+ * outer corner.
  */
 export function quadControl(start: Vec3, mid: Vec3, end: Vec3): Vec3 {
-  const a = { x: start.x, y: end.y };
-  const b = { x: end.x, y: start.y };
-  const distance = (p: { x: number; y: number }): number =>
-    Math.hypot(p.x - mid.x, p.y - mid.y);
-  const corner = distance(a) <= distance(b) ? a : b;
-  return { x: corner.x, y: corner.y, z: (start.z + end.z) / 2 };
+  return {
+    x: Math.floor(mid.x) + 0.5,
+    y: Math.floor(mid.y) + 0.5,
+    z: (start.z + end.z) / 2,
+  };
 }
 
 export function smoothPath(points: Vec3[], cell: number): string {
