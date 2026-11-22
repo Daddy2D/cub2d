@@ -1,4 +1,5 @@
 import type { Cell, CubeTypeId, Grid, Placement, Project, Rotation, Side } from "../../shared/schema";
+import { newId } from "./id";
 import { applyResize } from "./sheet";
 
 export interface EditorState {
@@ -93,7 +94,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const existing = state.project.placements.find((p) => sameCell(p.cell, action.cell));
       if (existing) return { ...state, selectedId: existing.id, notice: null };
       const placement: Placement = {
-        id: action.id ?? crypto.randomUUID(),
+        id: action.id ?? newId(),
         type: action.cubeType,
         cell: action.cell,
         rotation: 0,

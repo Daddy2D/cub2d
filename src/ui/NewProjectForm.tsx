@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Grid, Project, SetProfile } from "../../shared/schema";
+import { newId } from "../domain/id";
 
 export interface NewProjectFormProps {
   onCreate: (project: Project) => void;
@@ -51,7 +52,7 @@ export function NewProjectForm({ onCreate }: NewProjectFormProps) {
         };
         onCreate({
           schemaVersion: 1,
-          id: crypto.randomUUID(),
+          id: newId(),
           title: title.trim() || "Работа",
           authors: authors.trim(),
           date: today(),

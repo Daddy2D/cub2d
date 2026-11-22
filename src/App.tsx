@@ -3,6 +3,7 @@ import type { Grid, Project, SetProfile } from "../shared/schema";
 import { EditorScreen } from "./ui/EditorScreen";
 import { LessonScreen } from "./ui/LessonScreen";
 import { NewProjectForm } from "./ui/NewProjectForm";
+import { newId } from "./domain/id";
 import { openDb, type ProjectSummary } from "./storage/db";
 import { exportWorks, importWorks } from "./storage/exportImport";
 import { createProjectRepo, type ProjectRepo } from "./storage/projectRepo";
@@ -13,7 +14,7 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 
 const emptyProject = (title: string, authors: string, setProfile: SetProfile, grid: Grid): Project => ({
   schemaVersion: 1,
-  id: crypto.randomUUID(),
+  id: newId(),
   title,
   authors,
   date: today(),
