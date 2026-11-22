@@ -1,5 +1,6 @@
 import type { Cell, Project } from "../../shared/schema";
 import { buildPrintPages, type PrintOptions } from "./layout";
+import { getCube } from "../domain/catalog";
 import { CubeSymbol } from "../render2d/CubeSymbol";
 import { roundedRoute } from "../render2d/smooth";
 import type { RouteResult } from "../domain/solver";
@@ -163,6 +164,18 @@ function SlotGrid({
           strokeWidth={4}
         />
       ) : null}
+
+      {placements.map((placement) => (
+        <g
+          key={`num-${placement.id}`}
+          transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
+        >
+          <rect x={66} y={2} width={32} height={15} rx={3} fill="#fffdf8" opacity={0.92} />
+          <text x={93} y={13} textAnchor="end" fontSize={12} fontWeight={700} fill="#1f5fa8">
+            {getCube(placement.type).symbol}
+          </text>
+        </g>
+      ))}
 
       {Array.from({ length: cols }, (_, index) => (
         <text key={`pc-${index}`} x={(index + 0.5) * CELL} y={-4} textAnchor="middle" fontSize={8} fill="#556575">
