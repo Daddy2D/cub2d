@@ -11,6 +11,7 @@ import { exportProject, importProject } from "../storage/exportImport";
 import type { SyncClient } from "../sync/client";
 import type { SyncQueue } from "../sync/queue";
 import { SyncPanel } from "./SyncPanel";
+import { Workspace } from "./Workspace";
 import { Inspector } from "./Inspector";
 import { LevelBar } from "./LevelBar";
 import { Palette } from "./Palette";
@@ -33,6 +34,8 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [showUpper, setShowUpper] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
+  const [viewMode, setViewMode] = useState<"stacked" | "side">("stacked");
+  const [zoom, setZoom] = useState(1);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
     form: chooseForm(initialProject),
     color: true,
@@ -300,13 +303,18 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
           onSelect={(type) => dispatch({ type: "setType", cubeType: type })}
         />
         <main className="canvas-wrap">
-          <LevelCanvas
+          <Workspace
             project={state.project}
-            level={state.currentLevel}
             route={evaluation.route}
             selectedId={state.selectedId}
-            showUpper={showUpper}
+            level={state.currentLevel}
+            maxLevel={state.maxLevel}
+            mode={viewMode}
+            zoom={zoom}
+            onMode={setViewMode}
+            onZoom={setZoom}
             onCellClick={onCellClick}
+            onLevel={(level) => dispatch({ type: "setLevel", level })}
           />
         </main>
         <Inspector

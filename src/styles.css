@@ -278,11 +278,85 @@ button.active {
   overflow: auto;
 }
 
-.canvas-wrap svg {
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 3px;
+}
+
+.view-toggle button.active {
+  background: #1f5fa8;
+  border-color: #1f5fa8;
+  color: #fff;
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #556575;
+}
+
+.zoom-control input {
+  width: 110px;
+}
+
+.sheets-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 2px;
+}
+
+.sheets-stack {
+  display: flex;
+  justify-content: flex-start;
+  overflow: auto;
+  padding: 2px;
+}
+
+.sheet-card {
+  flex: 0 0 auto;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #d5dde6;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(20, 50, 80, 0.06);
+}
+
+.sheet-card.active {
+  border-color: #1f5fa8;
+}
+
+.sheet-title {
+  margin: -4px -4px 3px;
+  padding: 3px 8px;
+  background: #f3c84b;
+  border-radius: 7px 7px 0 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.sheet-card svg {
   display: block;
-  width: 100%;
-  height: auto;
-  min-width: 560px;
 }
 
 .inspector {
