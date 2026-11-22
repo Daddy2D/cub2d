@@ -1,6 +1,7 @@
-import type { CubeTypeId, Placement, Side } from "../../shared/schema";
+import type { CubeTypeId, Placement } from "../../shared/schema";
 import { getCube } from "../domain/catalog";
 import { CUBE_TYPES, SET_PROFILES } from "../domain/inventory";
+import { startSideFor } from "../domain/orientation";
 import type { Evaluation } from "../domain/evaluate";
 import { CubeIcon } from "../render2d/CubeIcon";
 
@@ -14,12 +15,10 @@ export interface CubePanelProps {
   onRotate: () => void;
   onFlip: () => void;
   onDelete: () => void;
-  onSetStart: (side: Side) => void;
+  onSetStart: () => void;
   onClearStart: () => void;
   onCollapse: () => void;
 }
-
-const SIDES: Side[] = ["N", "E", "S", "W"];
 
 export function CubePanel({
   usage,
@@ -59,14 +58,14 @@ export function CubePanel({
               Удалить
             </button>
           </div>
-          {selected.type === 11 || selected.type === 12 ? (
+          {!selected.flipped && (selected.type === 11 || selected.type === 12) ? (
             <div className="start-sides">
-              <span>Старт:</span>
-              {SIDES.map((side) => (
-                <button key={side} type="button" onClick={() => onSetStart(side)}>
-                  {side}
-                </button>
-              ))}
+              <span title="Шарик всегда выкатывается в сторону сброса">
+                Старт: {startSideFor(selected)}
+              </span>
+              <button type="button" onClick={onSetStart}>
+                Сделать стартом
+              </button>
               <button type="button" onClick={onClearStart}>
                 Убрать
               </button>

@@ -1,5 +1,6 @@
 import type { Cell, Placement, Project, Side } from "../../shared/schema";
 import { getCube } from "./catalog";
+import { startSideFor } from "./orientation";
 import { buildWorld } from "./world";
 import type { Connection, World, WorldChannel, WorldPort } from "./world";
 import type { Vec3 } from "./types";
@@ -204,18 +205,19 @@ export function solve(project: Project): RouteResult {
   }
 
   const world = buildWorld(project);
+  const startSide = startSideFor(startPlacement);
   const channels = world.byPlacement.get(startPlacement.id) ?? [];
   const startChannel = channels.find(
-    (c) => c.spec.kind === "groove" && c.ports.some((p) => p.side === start.side),
+    (c) => c.spec.kind === "groove" && c.ports.some((p) => p.side === startSide),
   );
-  const startPort = startChannel?.ports.find((p) => p.side === start.side);
+  const startPort = startChannel?.ports.find((p) => p.side === startSide);
   if (!startChannel || !startPort) {
     return emptyResult([
       {
         code: "start-invalid",
         placementId: startPlacement.id,
         cell: startPlacement.cell,
-        message: "У стартового кубика нет выбранной стороны",
+        message: "У стартового кубика нет выхода к сбросу",
       },
     ]);
   }

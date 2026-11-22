@@ -66,6 +66,18 @@ export function transformSide(orientation: Orientation, side: Side): Side {
   return toSide(applyMatrix(matrixFor(orientation), SIDE_VECTORS[side]));
 }
 
+const OPPOSITE: Record<Side, Side> = { N: "S", S: "N", E: "W", W: "E" };
+
+export const oppositeSide = (side: Side): Side => OPPOSITE[side];
+
+/**
+ * Cubes 11/12 always release the ball into their drop. Start opposite that
+ * outlet so the ball crosses the cube and leaves on the tunnel side.
+ */
+export function startSideFor(orientation: Orientation): Side {
+  return oppositeSide(transformSide(orientation, "E"));
+}
+
 export function transformPoint(orientation: Orientation, p: Vec3): Vec3 {
   const center = { x: 0.5, y: 0.5, z: 0.5 };
   const shifted = { x: p.x - center.x, y: p.y - center.y, z: p.z - center.z };

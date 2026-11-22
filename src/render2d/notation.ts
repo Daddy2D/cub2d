@@ -45,8 +45,13 @@ export function buildSymbolModel(
   const spec = getCube(type);
   const grooves = effectiveGrooves(type, orientation);
 
+  // Model coordinates are y-up (N = 1), while SVG is y-down. Flip each
+  // channel so grooves/tunnels sit on the same side as the grid and route.
+  const toScreen = (points: Vec3[]): Vec3[] =>
+    points.map((point) => ({ ...point, y: 1 - point.y }));
+
   const top: DrawChannel[] = grooves.top.map((channel) => ({
-    d: smoothPath(channel.path, 100),
+    d: smoothPath(toScreen(channel.path), 100),
     kind: covered ? "cover" : "groove",
     dashed: false,
   }));
@@ -54,7 +59,7 @@ export function buildSymbolModel(
   const bottom: DrawChannel[] = grooves.bottom
     .filter(() => covered)
     .map((channel) => ({
-      d: smoothPath(channel.path, 100),
+      d: smoothPath(toScreen(channel.path), 100),
       kind: "cover",
       dashed: false,
     }));
@@ -62,7 +67,7 @@ export function buildSymbolModel(
   const tunnels: DrawChannel[] = spec.tunnels.map((tunnel) => {
     const oriented = orientChannel(tunnel, orientation);
     return {
-      d: smoothPath(oriented.path, 100),
+      d: smoothPath(toScreen(oriented.path), 100),
       kind: "tunnel",
       dashed: true,
     };
@@ -71,7 +76,7 @@ export function buildSymbolModel(
   let drop: DrawDrop | null = null;
   if (spec.drop) {
     const oriented = orientChannel(spec.drop, orientation);
-    const end = oriented.path[oriented.path.length - 1];
+    const end = toScreen([oriented.path[oriented.path.length - 1]])[0];
     drop = {
       cx: 50,
       cy: 50,

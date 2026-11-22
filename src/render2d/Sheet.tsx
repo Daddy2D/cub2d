@@ -1,6 +1,7 @@
 import type { Cell, Project } from "../../shared/schema";
 import { useMemo } from "react";
 import { getCube } from "../domain/catalog";
+import { startSideFor } from "../domain/orientation";
 import { segmentLevel, type RouteResult } from "../domain/solver";
 import { buildBallPath, positionAt } from "../render3d/ballAnimation";
 import { Ball } from "./Ball";
@@ -166,12 +167,13 @@ export function Sheet({
           if (!startPlacement || startPlacement.cell.level !== level) return null;
           const cx = (startPlacement.cell.col - 1) * CELL;
           const cy = (startPlacement.cell.row - 1) * CELL;
+          const side = startSideFor(startPlacement);
           const point =
-            project.start.side === "W"
+            side === "W"
               ? { x: cx + 8, y: cy + 50 }
-              : project.start.side === "E"
+              : side === "E"
                 ? { x: cx + 92, y: cy + 50 }
-                : project.start.side === "N"
+                : side === "N"
                   ? { x: cx + 50, y: cy + 8 }
                   : { x: cx + 50, y: cy + 92 };
           return (

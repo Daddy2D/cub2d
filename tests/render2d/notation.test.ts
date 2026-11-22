@@ -26,7 +26,13 @@ describe("notation", () => {
     const m = buildSymbolModel(12, { rotation: 0, flipped: false }, false);
     expect(m.drop?.cx).toBe(50);
     expect(m.drop?.cy).toBe(50);
-    expect(m.drop?.sideLine).toBeTruthy();
+    expect(m.drop?.sideLine).toBe("M 50 50 L 100 50");
+  });
+  it("flips north to the top of the SVG cell", () => {
+    const m = buildSymbolModel(5, { rotation: 0, flipped: false }, false);
+    expect(m.top[0].d).toContain("50 0");
+    const tunnel = buildSymbolModel(7, { rotation: 0, flipped: false }, false).tunnels[0];
+    expect(tunnel.d).toContain("50 100");
   });
   it("makes an SVG path from local points", () => {
     expect(channelPathToSvg([{ x: 0, y: 0.5, z: 0 }, { x: 1, y: 0.5, z: 0 }], 100)).toBe("M 0 50 L 100 50");

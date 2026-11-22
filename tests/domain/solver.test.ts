@@ -83,6 +83,18 @@ describe("solver", () => {
     expect(r.errors).toEqual([]);
     expect(r.finish?.kind).toBe("surface");
   });
+  it("starts 11/12 opposite the drop regardless of the stored side", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 90, flipped: false },
+      { id: "n", type: 2, cell: { col: 1, row: 2, level: 1 }, rotation: 90, flipped: false },
+    ], { start: start("s", "E") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    const first = r.segments.find((s) => s.placementId === "s" && s.kind === "groove");
+    expect(first?.path[0].y).toBe(0);
+    const drop = r.segments.find((s) => s.placementId === "s" && s.kind === "drop");
+    expect(drop?.path[drop.path.length - 1].y).toBe(-1);
+  });
   it("7 descends into a lower south groove", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },

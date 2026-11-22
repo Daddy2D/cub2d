@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import type { Cell, Placement, Project, Side } from "../../shared/schema";
+import type { Cell, Placement, Project } from "../../shared/schema";
 import { createEditorState, editorReducer } from "../domain/editor";
 import { evaluate } from "../domain/evaluate";
 import { usage as inventoryUsage } from "../domain/inventory";
+import { startSideFor } from "../domain/orientation";
 import { chooseForm, type PrintOptions } from "../print/layout";
 import { PrintView } from "../print/PrintView";
 import { CuboroScene } from "../render3d/CuboroScene";
@@ -128,9 +129,9 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
     }
     if (state.tool === "start") {
       if (existing && (existing.type === 11 || existing.type === 12)) {
-        dispatch({ type: "setStart", placementId: existing.id, side: "W" });
+        dispatch({ type: "setStart", placementId: existing.id, side: startSideFor(existing) });
       } else if (existing) {
-        dispatch({ type: "setStart", placementId: existing.id, side: "W" });
+        dispatch({ type: "setStart", placementId: existing.id, side: startSideFor(existing) });
       }
       return;
     }
@@ -143,15 +144,15 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
 
   const onStart = () => {
     if (selected && (selected.type === 11 || selected.type === 12)) {
-      dispatch({ type: "setStart", placementId: selected.id, side: "W" });
+      dispatch({ type: "setStart", placementId: selected.id, side: startSideFor(selected) });
       return;
     }
     dispatch({ type: "setTool", tool: "start" });
   };
 
-  const onSetStart = (side: Side) => {
+  const onSetStart = () => {
     if (selected && (selected.type === 11 || selected.type === 12)) {
-      dispatch({ type: "setStart", placementId: selected.id, side });
+      dispatch({ type: "setStart", placementId: selected.id, side: startSideFor(selected) });
     }
   };
 
