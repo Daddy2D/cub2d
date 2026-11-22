@@ -24,6 +24,7 @@ export interface EditorScreenProps {
   initialProject: Project;
   save: (project: Project) => Promise<void>;
   sync?: { client: Pick<SyncClient, "upload" | "getProject">; token: string; queue: SyncQueue };
+  onExit?: (restore?: Project) => void;
 }
 
 const placementAt = (placements: Placement[], cell: Cell): Placement | undefined =>
@@ -47,10 +48,12 @@ const loadZoom = (): number => {
   }
 };
 
-export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) {
+export function EditorScreen({ initialProject, save, sync, onExit }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
+  const [exitError, setExitError] = useState<string | null>(null);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
   const [viewMode, setViewMode] = useState<"stacked" | "side">(loadViewMode);
   const [zoom, setZoom] = useState(loadZoom);
@@ -154,6 +157,21 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
     if (selected && (selected.type === 11 || selected.type === 12)) {
       dispatch({ type: "setStart", placementId: selected.id, side: startSideFor(selected) });
     }
+  };
+
+  const exitWithSave = async () => {
+    try {
+      await save(state.project);
+      setExitOpen(false);
+      onExit?.();
+    } catch {
+      setExitError("Не удалось сохранить работу. Попробуйте ещё раз.");
+    }
+  };
+
+  const exitWithoutSave = () => {
+    setExitOpen(false);
+    onExit?.(initialProject);
   };
 
   const onFocus = (cell: Cell) => {
@@ -314,6 +332,14 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         onMore={() => setSizeOpen(true)}
         onExport={onExport}
         onImport={onImport}
+        onExit={
+          onExit
+            ? () => {
+                setExitError(null);
+                setExitOpen(true);
+              }
+            : undefined
+        }
       />
 
       <input
@@ -398,6 +424,27 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
           setSizeOpen(false);
         }}
       />
+
+      {exitOpen ? (
+        <div className="dialog-backdrop" role="presentation">
+          <section className="dialog" role="dialog" aria-modal="true" aria-label="Выйти в меню">
+            <h2>Выйти в меню?</h2>
+            <p className="muted">Сохранить изменения в этой работе?</p>
+            {exitError ? <div className="dialog-warning">{exitError}</div> : null}
+            <div className="dialog-actions">
+              <button type="button" onClick={() => setExitOpen(false)}>
+                Отмена
+              </button>
+              <button type="button" onClick={exitWithoutSave}>
+                Без сохранения
+              </button>
+              <button type="button" onClick={() => void exitWithSave()}>
+                Сохранить и выйти
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

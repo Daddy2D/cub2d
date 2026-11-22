@@ -19,6 +19,7 @@ export interface EditorToolbarProps {
   onMore: () => void;
   onExport: () => void;
   onImport: () => void;
+  onExit?: () => void;
 }
 
 export function EditorToolbar({
@@ -40,9 +41,15 @@ export function EditorToolbar({
   onMore,
   onExport,
   onImport,
+  onExit,
 }: EditorToolbarProps) {
   return (
     <header className="draw-toolbar">
+      {onExit ? (
+        <button type="button" onClick={onExit} aria-label="В меню" title="В меню">
+          ←
+        </button>
+      ) : null}
       <input
         className="draw-title"
         aria-label="Название работы"

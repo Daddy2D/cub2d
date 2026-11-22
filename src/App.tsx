@@ -52,6 +52,7 @@ const saveSession = (session: SavedSession | null): void => {
 export default function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<ProjectSummary | null>(null);
   const [mode, setMode] = useState<"local" | "lesson">("local");
   const [session, setSession] = useState<SavedSession | null>(() => loadSession());
   const repoRef = useRef<ProjectRepo | null>(null);
@@ -106,6 +107,13 @@ export default function App() {
     if (project) setProject(project);
   };
 
+  const deleteProject = async (summary: ProjectSummary) => {
+    await repoRef.current?.delete(summary.id);
+    setProjects((current) => current.filter((item) => item.id !== summary.id));
+    setDeleteTarget(null);
+    if (project?.id === summary.id) setProject(null);
+  };
+
   if (mode === "lesson") {
     return (
       <LessonScreen
@@ -137,6 +145,10 @@ export default function App() {
         initialProject={project}
         save={save}
         sync={sync}
+        onExit={(restore) => {
+          setProject(null);
+          if (restore) void save(restore);
+        }}
       />
     );
   }
@@ -160,12 +172,42 @@ export default function App() {
         <section className="project-list">
           <h2>Мои работы</h2>
           {projects.map((item) => (
-            <button key={item.id} type="button" className="project-row" onClick={() => void openProject(item.id)}>
-              <span>{item.title || "Без названия"}</span>
-              <span className="muted">{item.authors || "—"}</span>
-            </button>
+            <div key={item.id} className="project-item">
+              <button type="button" className="project-open" onClick={() => void openProject(item.id)}>
+                <span>{item.title || "Без названия"}</span>
+                <span className="muted">{item.authors || "—"}</span>
+              </button>
+              <button
+                type="button"
+                className="project-delete"
+                aria-label={`Удалить работу ${item.title || "Без названия"}`}
+                title="Удалить работу"
+                onClick={() => setDeleteTarget(item)}
+              >
+                ×
+              </button>
+            </div>
           ))}
         </section>
+      ) : null}
+
+      {deleteTarget ? (
+        <div className="dialog-backdrop" role="presentation">
+          <section className="dialog" role="dialog" aria-modal="true" aria-label="Удалить работу">
+            <h2>Удалить работу?</h2>
+            <p>
+              «{deleteTarget.title || "Без названия"}» будет удалена с этого устройства. Это действие нельзя отменить.
+            </p>
+            <div className="dialog-actions">
+              <button type="button" onClick={() => setDeleteTarget(null)}>
+                Отмена
+              </button>
+              <button type="button" className="danger" onClick={() => void deleteProject(deleteTarget)}>
+                Удалить
+              </button>
+            </div>
+          </section>
+        </div>
       ) : null}
     </main>
   );

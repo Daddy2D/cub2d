@@ -111,12 +111,25 @@ button.active {
   margin: 0 0 8px;
 }
 
-.project-row {
+.project-item {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+  margin-bottom: 5px;
+}
+
+.project-open {
+  flex: 1;
   display: flex;
   justify-content: space-between;
-  width: 100%;
-  margin-bottom: 5px;
   text-align: left;
+}
+
+.project-delete {
+  width: 38px;
+  color: #8e2b22;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .lesson-screen {
@@ -441,6 +454,12 @@ button.active {
   justify-content: flex-end;
   gap: 6px;
   margin-top: 4px;
+}
+
+.dialog .danger {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #fff;
 }
 
 .palette {

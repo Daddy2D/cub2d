@@ -32,4 +32,15 @@ describe("EditorScreen", () => {
     fireEvent.click(getByRole("button", { name: "Печать" }));
     expect(container.querySelector("[data-sheet]")).toBeTruthy();
   });
+  it("asks before leaving and can discard changes", () => {
+    const onExit = vi.fn();
+    const project = makeProject([]);
+    const { getByRole } = render(
+      <EditorScreen initialProject={project} save={save} onExit={onExit} />,
+    );
+    fireEvent.click(getByRole("button", { name: "В меню" }));
+    expect(getByRole("dialog", { name: "Выйти в меню" })).toBeTruthy();
+    fireEvent.click(getByRole("button", { name: "Без сохранения" }));
+    expect(onExit).toHaveBeenCalledWith(project);
+  });
 });
