@@ -2,6 +2,7 @@ import type { CubeTypeId } from "../../shared/schema";
 import { getCube } from "../domain/catalog";
 import { effectiveGrooves, orientChannel } from "../domain/orientation";
 import type { Orientation, Vec3 } from "../domain/types";
+import { smoothPath } from "./smooth";
 
 export interface DrawChannel {
   d: string;
@@ -45,7 +46,7 @@ export function buildSymbolModel(
   const grooves = effectiveGrooves(type, orientation);
 
   const top: DrawChannel[] = grooves.top.map((channel) => ({
-    d: channelPathToSvg(channel.path, 100),
+    d: smoothPath(channel.path, 100),
     kind: covered ? "cover" : "groove",
     dashed: false,
   }));
@@ -53,7 +54,7 @@ export function buildSymbolModel(
   const bottom: DrawChannel[] = grooves.bottom
     .filter(() => covered)
     .map((channel) => ({
-      d: channelPathToSvg(channel.path, 100),
+      d: smoothPath(channel.path, 100),
       kind: "cover",
       dashed: false,
     }));
@@ -61,7 +62,7 @@ export function buildSymbolModel(
   const tunnels: DrawChannel[] = spec.tunnels.map((tunnel) => {
     const oriented = orientChannel(tunnel, orientation);
     return {
-      d: channelPathToSvg(oriented.path, 100),
+      d: smoothPath(oriented.path, 100),
       kind: "tunnel",
       dashed: true,
     };
@@ -87,3 +88,4 @@ export function buildSymbolModel(
     drop,
   };
 }
+

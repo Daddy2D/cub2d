@@ -1,5 +1,6 @@
 import type { CubeTypeId } from "../../shared/schema";
 import type { Orientation } from "../domain/types";
+import { pickNumberCorner } from "./labels";
 import { buildSymbolModel } from "./notation";
 
 export interface CubeSymbolProps {
@@ -11,6 +12,13 @@ export interface CubeSymbolProps {
 
 export function CubeSymbol({ type, orientation, covered = false, selected = false }: CubeSymbolProps) {
   const model = buildSymbolModel(type, orientation, covered);
+  const corner = pickNumberCorner([]);
+  const badge = {
+    tr: { x: 66, y: 2, textX: 93, textY: 13, anchor: "end" as const },
+    tl: { x: 2, y: 2, textX: 7, textY: 13, anchor: "start" as const },
+    bl: { x: 2, y: 84, textX: 7, textY: 96, anchor: "start" as const },
+    br: { x: 66, y: 84, textX: 93, textY: 96, anchor: "end" as const },
+  }[corner];
   return (
     <g data-cube-type={String(type)} data-selected={selected ? "true" : "false"}>
       <rect x={1} y={1} width={98} height={98} fill="url(#hatch)" stroke="#1f5fa8" strokeWidth={2} />
@@ -60,9 +68,12 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
           <circle cx={model.drop.cx} cy={model.drop.cy} r={8} fill="#101820" />
         </g>
       ) : null}
-      <text x={93} y={13} textAnchor="end" fontSize={12} fontWeight={700} fill="#1f5fa8">
-        {model.symbol}
-      </text>
+      <g data-number-corner={corner}>
+        <rect x={badge.x} y={badge.y} width={32} height={15} rx={3} fill="#fffdf8" opacity={0.92} />
+        <text x={badge.textX} y={badge.textY} textAnchor={badge.anchor} fontSize={12} fontWeight={700} fill="#1f5fa8">
+          {model.symbol}
+        </text>
+      </g>
     </g>
   );
 }
