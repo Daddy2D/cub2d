@@ -5,17 +5,15 @@ import { evaluate } from "../domain/evaluate";
 import { usage as inventoryUsage } from "../domain/inventory";
 import { chooseForm, type PrintOptions } from "../print/layout";
 import { PrintView } from "../print/PrintView";
-import { LevelCanvas } from "../render2d/LevelCanvas";
 import { CuboroScene } from "../render3d/CuboroScene";
 import { exportProject, importProject } from "../storage/exportImport";
 import type { SyncClient } from "../sync/client";
 import type { SyncQueue } from "../sync/queue";
 import { SyncPanel } from "./SyncPanel";
 import { Workspace } from "./Workspace";
-import { Inspector } from "./Inspector";
-import { LevelBar } from "./LevelBar";
-import { Palette } from "./Palette";
-import { Toolbar } from "./Toolbar";
+import { CubePanel } from "./CubePanel";
+import { EditorToolbar } from "./EditorToolbar";
+import { StatusBar } from "./StatusBar";
 import { useAutosave } from "./useAutosave";
 import { Warnings } from "./Warnings";
 
@@ -32,7 +30,7 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
 
 export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
-  const [showUpper, setShowUpper] = useState(false);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
   const [viewMode, setViewMode] = useState<"stacked" | "side">("stacked");
   const [zoom, setZoom] = useState(1);
@@ -146,7 +144,6 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
     }
   };
 
-  const statusLabel = evaluation.status === "working" ? "Работает" : "Не работает";
   const noFinish = Boolean(state.project.start) && !evaluation.route.finish;
 
   if (view === "print") {
@@ -240,13 +237,6 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
 
   return (
     <div className="editor-shell">
-      <header className="editor-header">
-        <h1>{state.project.title || "CUBORO"}</h1>
-        <span data-testid="workspace-status" className={`status ${evaluation.status}`}>
-          {statusLabel}
-        </span>
-      </header>
-
       {sync ? (
         <SyncPanel
           queue={sync.queue}
@@ -260,26 +250,20 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         />
       ) : null}
 
-      <Toolbar
-        tool={state.tool}
+      <EditorToolbar
+        title={state.project.title}
         canUndo={state.history.length > 0}
         canRedo={state.future.length > 0}
         autosave={autosave}
         onUndo={() => dispatch({ type: "undo" })}
         onRedo={() => dispatch({ type: "redo" })}
-        onTool={(tool) => dispatch({ type: "setTool", tool })}
+        onPlay={() => {}}
+        onPause={() => {}}
+        onRestart={() => {}}
         onStart={onStart}
-        onRotate={() => {
-          if (selected) dispatch({ type: "rotate", id: selected.id, delta: 90 });
-        }}
-        onFlip={() => {
-          if (selected) dispatch({ type: "flip", id: selected.id });
-        }}
-        onDelete={() => {
-          if (selected) dispatch({ type: "erase", id: selected.id });
-        }}
-        onPrint={() => setView("print")}
         on3D={() => setView("3d")}
+        onPrint={() => setView("print")}
+        onMore={() => {}}
         onExport={onExport}
         onImport={onImport}
       />
@@ -295,13 +279,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         }}
       />
 
-      <div className="editor-body">
-        <Palette
-          usage={usage}
-          selectedType={state.selectedType}
-          setProfile={state.project.setProfile}
-          onSelect={(type) => dispatch({ type: "setType", cubeType: type })}
-        />
+      <div className={panelCollapsed ? "editor-body draw collapsed" : "editor-body draw"}>
         <main className="canvas-wrap">
           <Workspace
             project={state.project}
@@ -317,22 +295,44 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
             onLevel={(level) => dispatch({ type: "setLevel", level })}
           />
         </main>
-        <Inspector
-          evaluation={evaluation}
-          selected={selected}
-          onSetStart={onSetStart}
-          onClearStart={() => dispatch({ type: "clearStart" })}
-        />
+        {panelCollapsed ? (
+          <button type="button" className="panel-open" aria-label="Открыть панель" onClick={() => setPanelCollapsed(false)}>
+            ‹
+          </button>
+        ) : (
+          <CubePanel
+            usage={usage}
+            selectedType={state.selectedType}
+            setProfile={state.project.setProfile}
+            selected={selected}
+            evaluation={evaluation}
+            onSelect={(type) => dispatch({ type: "setType", cubeType: type })}
+            onRotate={() => {
+              if (selected) dispatch({ type: "rotate", id: selected.id, delta: 90 });
+            }}
+            onFlip={() => {
+              if (selected) dispatch({ type: "flip", id: selected.id });
+            }}
+            onDelete={() => {
+              if (selected) dispatch({ type: "erase", id: selected.id });
+            }}
+            onSetStart={onSetStart}
+            onClearStart={() => dispatch({ type: "clearStart" })}
+            onCollapse={() => setPanelCollapsed(true)}
+          />
+        )}
       </div>
 
-      <LevelBar
+      <StatusBar
         currentLevel={state.currentLevel}
         maxLevel={state.maxLevel}
-        showUpper={showUpper}
-        onSelect={(level) => dispatch({ type: "setLevel", level })}
-        onAdd={() => dispatch({ type: "addLevel" })}
-        onRemove={() => dispatch({ type: "removeLevel" })}
-        onToggleUpper={() => setShowUpper((value) => !value)}
+        score={evaluation.score.total}
+        status={evaluation.status}
+        warnings={evaluation.errors}
+        onLevel={(level) => dispatch({ type: "setLevel", level })}
+        onAddLevel={() => dispatch({ type: "addLevel" })}
+        onRemoveLevel={() => dispatch({ type: "removeLevel" })}
+        onShowWarnings={() => {}}
       />
 
       <Warnings errors={evaluation.errors} noFinish={noFinish} onFocus={onFocus} />

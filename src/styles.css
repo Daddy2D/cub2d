@@ -229,6 +229,142 @@ button.active {
   min-height: 0;
 }
 
+.editor-body.draw {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.editor-body.draw.collapsed {
+  grid-template-columns: minmax(0, 1fr) 28px;
+}
+
+.draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.draw-title {
+  font-size: 16px;
+  margin-right: 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 22px;
+  background: #d5dde6;
+  margin: 0 3px;
+}
+
+.cube-panel {
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px;
+  overflow: auto;
+  min-width: 0;
+}
+
+.cube-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.selected-preview {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e3eaf1;
+}
+
+.selected-actions,
+.start-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.selected-actions button,
+.start-sides button {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.cube-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.cube-choice {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border-radius: 7px;
+}
+
+.cube-choice.selected {
+  background: #fff3d6;
+}
+
+.panel-check {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #e3eaf1;
+  font-size: 13px;
+}
+
+.panel-open {
+  align-self: start;
+  height: 100%;
+  writing-mode: vertical-rl;
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.level-tabs {
+  display: flex;
+  gap: 3px;
+}
+
+.level-tabs button {
+  min-width: 28px;
+  padding: 3px 7px;
+}
+
+.level-tabs button.active {
+  background: #1f5fa8;
+  border-color: #1f5fa8;
+  color: #fff;
+}
+
+.warning-count {
+  border-color: #e2a39d;
+  background: #fff3f1;
+  color: #8e2b22;
+}
+
 .palette {
   display: grid;
   grid-template-columns: 1fr 1fr;
