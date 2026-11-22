@@ -84,7 +84,6 @@ export function CubePanel({
                 type={type}
                 count={count}
                 selected={selectedType === type}
-                title={`Кубик ${type === "MK" ? "MK" : type}`}
                 onClick={() => onSelect(type)}
               />
             </div>
