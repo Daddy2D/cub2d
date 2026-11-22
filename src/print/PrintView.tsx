@@ -29,13 +29,17 @@ function SlotGrid({
   rows: number;
 }) {
   const placements = project.placements.filter((p) => p.cell.level === level);
+  const margin = 16;
 
   return (
     <svg
       className="print-grid"
       data-level={level}
-      viewBox={`0 0 ${cols * CELL} ${rows * CELL}`}
-      style={{ width: `${cols * 11}mm`, height: `${rows * 11}mm` }}
+      viewBox={`${-margin} ${-margin} ${cols * CELL + margin * 2} ${rows * CELL + margin * 2}`}
+      style={{
+        width: `${((cols * CELL + margin * 2) / CELL) * 11}mm`,
+        height: `${((rows * CELL + margin * 2) / CELL) * 11}mm`,
+      }}
       role="img"
       aria-label={`Уровень ${level}`}
     >
@@ -134,6 +138,17 @@ function SlotGrid({
           strokeWidth={4}
         />
       ) : null}
+
+      {Array.from({ length: cols }, (_, index) => (
+        <text key={`pc-${index}`} x={(index + 0.5) * CELL} y={-4} textAnchor="middle" fontSize={8} fill="#556575">
+          {index + 1}
+        </text>
+      ))}
+      {Array.from({ length: rows }, (_, index) => (
+        <text key={`pr-${index}`} x={-4} y={(index + 0.5) * CELL + 3} textAnchor="end" fontSize={8} fill="#556575">
+          {String.fromCharCode(65 + index)}
+        </text>
+      ))}
 
       {Array.from({ length: cols + 1 }, (_, index) => (
         <line

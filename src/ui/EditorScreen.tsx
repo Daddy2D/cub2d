@@ -38,7 +38,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   const [viewMode, setViewMode] = useState<"stacked" | "side">(() =>
     localStorage.getItem("cuboro-view") === "side" ? "side" : "stacked",
   );
-  const [zoom, setZoom] = useState(() => Number(localStorage.getItem("cuboro-zoom")) || 1.25);
+  const [zoom, setZoom] = useState(() => Number(localStorage.getItem("cuboro-zoom")) || 1.1);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
     form: chooseForm(initialProject),
     color: true,

@@ -37,7 +37,9 @@ export function Workspace({
   const fit = () => {
     const width = areaRef.current?.clientWidth ?? 800;
     const count = mode === "side" ? levels.length : 1;
-    const next = (width - 24) / (count * project.grid.cols * SHEET_BASE);
+    const next =
+      (width - 24) /
+      (count * ((project.grid.cols * 100 + 36) / 100) * SHEET_BASE);
     onZoom(Math.min(2, Math.max(0.5, Math.round(next * 10) / 10)));
   };
   return (
