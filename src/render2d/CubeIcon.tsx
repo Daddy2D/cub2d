@@ -1,0 +1,90 @@
+import type { CubeTypeId } from "../../shared/schema";
+import type { Orientation } from "../domain/types";
+import { buildIsoModel } from "./iso";
+
+export interface CubeIconProps {
+  type: CubeTypeId;
+  orientation?: Orientation;
+  size?: number;
+  count?: number;
+  selected?: boolean;
+  onClick?: () => void;
+  title?: string;
+}
+
+const tones = {
+  top: "#f0dfb8",
+  left: "#d8bf8f",
+  right: "#c7a876",
+};
+
+export function CubeIcon({
+  type,
+  orientation = { rotation: 0, flipped: false },
+  size = 64,
+  count,
+  selected = false,
+  onClick,
+  title,
+}: CubeIconProps) {
+  const model = buildIsoModel(type, orientation);
+  return (
+    <svg
+      data-iso-cube={String(type)}
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      role="button"
+      tabIndex={0}
+      aria-label={title ?? `Кубик ${type}`}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") onClick?.();
+      }}
+      style={{ cursor: onClick ? "pointer" : "default" }}
+    >
+      {model.faces.map((face) => (
+        <path
+          key={face.tone}
+          d={face.d}
+          fill={tones[face.tone]}
+          stroke={selected ? "#e67e22" : "#8f764a"}
+          strokeWidth={selected ? 4 : 1.5}
+          strokeLinejoin="round"
+        />
+      ))}
+      {model.channels.map((channel, index) =>
+        channel.kind === "groove" ? (
+          <path
+            key={`c-${index}`}
+            d={channel.d}
+            fill="none"
+            stroke="#fffaf0"
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
+        ) : (
+          <path
+            key={`c-${index}`}
+            d={channel.d}
+            fill={channel.kind === "drop" ? "#3a2a1a" : "#4b3620"}
+            fillRule="evenodd"
+            stroke="#3a2a1a"
+            strokeWidth={1}
+          />
+        ),
+      )}
+      <text x={92} y={14} textAnchor="end" fontSize={13} fontWeight={800} fill="#1f5fa8">
+        {model.symbol}
+      </text>
+      {count !== undefined ? (
+        <g>
+          <rect x={72} y={76} width={24} height={19} rx={5} fill="#fff" stroke="#b9c9d8" />
+          <text x={84} y={90} textAnchor="middle" fontSize={12} fontWeight={700} fill="#17212b">
+            {count}
+          </text>
+        </g>
+      ) : null}
+    </svg>
+  );
+}
