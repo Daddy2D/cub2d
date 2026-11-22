@@ -50,8 +50,9 @@ export function Sheet({
       : null;
   const atLevel = project.placements.filter((p) => p.cell.level === level);
   const below = project.placements.filter((p) => p.cell.level < level);
-  const width = cols * SHEET_BASE * zoom;
-  const height = rows * SHEET_BASE * zoom;
+  const margin = 18;
+  const width = ((cols * CELL + margin * 2) / CELL) * SHEET_BASE * zoom;
+  const height = ((rows * CELL + margin * 2) / CELL) * SHEET_BASE * zoom;
 
   return (
     <section
@@ -61,7 +62,7 @@ export function Sheet({
     >
       <header className="sheet-title">Уровень {level}</header>
       <svg
-        viewBox={`0 0 ${cols * CELL} ${rows * CELL}`}
+        viewBox={`${-margin} ${-margin} ${cols * CELL + margin * 2} ${rows * CELL + margin * 2}`}
         width={width}
         height={height}
         role="group"
@@ -170,6 +171,31 @@ export function Sheet({
         ) : null}
 
         {ballPoint ? <Ball point={ballPoint} cell={CELL} /> : null}
+
+        {Array.from({ length: cols }, (_, index) => (
+          <text
+            key={`col-${index}`}
+            x={(index + 0.5) * CELL}
+            y={-5}
+            textAnchor="middle"
+            fontSize={9}
+            fill="#556575"
+          >
+            {index + 1}
+          </text>
+        ))}
+        {Array.from({ length: rows }, (_, index) => (
+          <text
+            key={`row-${index}`}
+            x={-6}
+            y={(index + 0.5) * CELL + 3}
+            textAnchor="end"
+            fontSize={9}
+            fill="#556575"
+          >
+            {String.fromCharCode(65 + index)}
+          </text>
+        ))}
 
         {Array.from({ length: rows + 1 }, (_, index) => (
           <line
