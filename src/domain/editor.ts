@@ -28,6 +28,7 @@ export type EditorAction =
   | { type: "setTool"; tool: EditorState["tool"] }
   | { type: "setType"; cubeType: CubeTypeId }
   | { type: "setRevision"; revision: number }
+  | { type: "setTitle"; title: string }
   | { type: "resizeSheet"; grid: Grid }
   | { type: "undo" }
   | { type: "redo" }
@@ -201,6 +202,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...state, selectedType: action.cubeType, tool: "select" };
     case "setRevision":
       return { ...state, project: { ...state.project, revision: action.revision } };
+    case "setTitle":
+      return commit(state, { ...state.project, title: action.title });
     case "resizeSheet": {
       try {
         return commit(state, applyResize(state.project, action.grid));
