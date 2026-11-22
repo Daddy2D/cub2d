@@ -1,5 +1,6 @@
 import type { Cell, Project } from "../../shared/schema";
 import { useMemo } from "react";
+import { getCube } from "../domain/catalog";
 import type { RouteResult } from "../domain/solver";
 import { buildBallPath, positionAt } from "../render3d/ballAnimation";
 import { Ball } from "./Ball";
@@ -194,6 +195,19 @@ export function Sheet({
         ) : null}
 
         {ballPoint ? <Ball point={ballPoint} cell={CELL} /> : null}
+
+        {atLevel.map((placement) => (
+          <g
+            key={`number-${placement.id}`}
+            transform={`translate(${(placement.cell.col - 1) * CELL} ${(placement.cell.row - 1) * CELL})`}
+            pointerEvents="none"
+          >
+            <rect x={66} y={2} width={32} height={15} rx={3} fill="#fffdf8" opacity={0.92} />
+            <text x={93} y={13} textAnchor="end" fontSize={12} fontWeight={700} fill="#1f5fa8">
+              {getCube(placement.type).symbol}
+            </text>
+          </g>
+        ))}
 
         {Array.from({ length: cols }, (_, index) => (
           <text
