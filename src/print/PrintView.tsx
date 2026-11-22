@@ -1,6 +1,7 @@
 import type { Cell, Project } from "../../shared/schema";
 import { buildPrintPages, type PrintOptions } from "./layout";
 import { CubeSymbol } from "../render2d/CubeSymbol";
+import { roundedRoute } from "../render2d/smooth";
 import type { RouteResult } from "../domain/solver";
 import type { Evaluation } from "../domain/evaluate";
 import "./print.css";
@@ -93,11 +94,12 @@ function SlotGrid({
       {route.segments.map((segment, index) => {
         const points = segment.path.filter((p) => p.z >= level - 1.01 && p.z <= level + 0.01);
         if (points.length < 2) return null;
-        const value = points.map((p) => `${p.x * CELL},${-p.y * CELL}`).join(" ");
+        const screenPoints = points.map((p) => ({ ...p, y: -p.y }));
+        const d = roundedRoute(screenPoints, CELL, 8);
         return (
-          <polyline
+          <path
             key={`route-${index}`}
-            points={value}
+            d={d}
             fill="none"
             stroke="#c0392b"
             strokeWidth={3}
