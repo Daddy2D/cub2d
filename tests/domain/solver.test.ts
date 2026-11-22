@@ -95,6 +95,20 @@ describe("solver", () => {
     const drop = r.segments.find((s) => s.placementId === "s" && s.kind === "drop");
     expect(drop?.path[drop.path.length - 1].y).toBe(-1);
   });
+  it("routes a drop east instead of backwards through the cube below", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 3, row: 2, level: 2 }, rotation: 0, flipped: false },
+      { id: "below", type: 2, cell: { col: 3, row: 2, level: 1 }, rotation: 0, flipped: false },
+      { id: "east", type: 2, cell: { col: 4, row: 2, level: 1 }, rotation: 0, flipped: false },
+      { id: "next", type: 2, cell: { col: 5, row: 2, level: 1 }, rotation: 0, flipped: false },
+      { id: "mk", type: "MK", cell: { col: 6, row: 2, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.finish?.kind).toBe("mk");
+    expect(r.segments.some((s) => s.placementId === "east")).toBe(true);
+    expect(r.segments.some((s) => s.placementId === "below")).toBe(false);
+  });
   it("7 descends into a lower south groove", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },

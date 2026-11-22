@@ -52,6 +52,9 @@ export function Sheet({
       : null;
   const atLevel = project.placements.filter((p) => p.cell.level === level);
   const below = project.placements.filter((p) => p.cell.level < level);
+  const activeIds = new Set(
+    route.segments.flatMap((segment) => (segment.placementId ? [segment.placementId] : [])),
+  );
   const margin = 18;
   const width = ((cols * CELL + margin * 2) / CELL) * SHEET_BASE * zoom;
   const height = ((rows * CELL + margin * 2) / CELL) * SHEET_BASE * zoom;
@@ -126,12 +129,15 @@ export function Sheet({
             <CubeSymbol
               type={placement.type}
               orientation={{ rotation: placement.rotation, flipped: placement.flipped }}
-              covered={project.placements.some(
-                (candidate) =>
-                  candidate.cell.col === placement.cell.col &&
-                  candidate.cell.row === placement.cell.row &&
-                  candidate.cell.level === placement.cell.level + 1,
-              )}
+              covered={
+                !activeIds.has(placement.id) &&
+                project.placements.some(
+                  (candidate) =>
+                    candidate.cell.col === placement.cell.col &&
+                    candidate.cell.row === placement.cell.row &&
+                    candidate.cell.level === placement.cell.level + 1,
+                )
+              }
               selected={placement.id === selectedId}
               showNumber={false}
             />

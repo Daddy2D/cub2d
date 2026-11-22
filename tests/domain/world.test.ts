@@ -68,6 +68,16 @@ describe("world connections", () => {
     ]));
     expect(findConnections(w).some((x) => x.kind === "drop-groove")).toBe(true);
   });
+  it("drops east into the facing west port, not backwards across the border", () => {
+    const w = buildWorld(project([
+      { id: "twelve", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "west", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "east", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ]));
+    const drops = findConnections(w).filter((x) => x.kind === "drop-groove");
+    expect(drops.some((x) => x.to.placementId === "east")).toBe(true);
+    expect(drops.some((x) => x.to.placementId === "west")).toBe(false);
+  });
   it("marks a lower groove blocked when the upper cube has no matching bottom groove", () => {
     const p = project([
       { id: "low", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },

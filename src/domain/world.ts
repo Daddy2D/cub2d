@@ -196,6 +196,10 @@ export function buildWorld(project: Project): World {
       (p) => p.placementId !== channel.placementId,
     );
     for (const candidate of candidates) {
+      // The exit must meet the facing port of the neighbouring cube. Without
+      // this check a drop also links to the same-side port across the border,
+      // sending the route backwards.
+      if (!opposite(exitPort.side, candidate.side)) continue;
       if (exit.target === "tunnel" && candidate.kind === "tunnel" && candidate.surface === "mid") {
         connections.push({ kind: "drop-tunnel", from: exitPort, to: candidate });
       }

@@ -31,6 +31,9 @@ function SlotGrid({
   rows: number;
 }) {
   const placements = project.placements.filter((p) => p.cell.level === level);
+  const activeIds = new Set(
+    route.segments.flatMap((segment) => (segment.placementId ? [segment.placementId] : [])),
+  );
   const margin = 26;
 
   return (
@@ -105,12 +108,15 @@ function SlotGrid({
           <CubeSymbol
             type={placement.type}
             orientation={{ rotation: placement.rotation, flipped: placement.flipped }}
-            covered={project.placements.some(
-              (candidate) =>
-                candidate.cell.col === placement.cell.col &&
-                candidate.cell.row === placement.cell.row &&
-                candidate.cell.level === placement.cell.level + 1,
-            )}
+            covered={
+              !activeIds.has(placement.id) &&
+              project.placements.some(
+                (candidate) =>
+                  candidate.cell.col === placement.cell.col &&
+                  candidate.cell.row === placement.cell.row &&
+                  candidate.cell.level === placement.cell.level + 1,
+              )
+            }
             showNumber={false}
           />
         </g>
