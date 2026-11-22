@@ -29,20 +29,25 @@ export function CubeIcon({
 }: CubeIconProps) {
   const model = buildIsoModel(type, orientation);
   return (
-    <svg
-      data-iso-cube={String(type)}
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      role="button"
-      tabIndex={0}
-      aria-label={title ?? `Кубик ${type}`}
+    <button
+      type="button"
+      className="cube-icon-button"
+      aria-label={title ?? `${model.symbol}${count !== undefined ? count : ""} Кубик ${type === "MK" ? "MK" : type}`}
       onClick={onClick}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") onClick?.();
-      }}
-      style={{ cursor: onClick ? "pointer" : "default" }}
+      style={{ padding: 0, border: 0, background: "transparent", cursor: onClick ? "pointer" : "default" }}
     >
+      <span className="sr-only">
+        Кубик {type === "MK" ? "MK" : type}
+        {count !== undefined ? `, осталось ${count}` : ""}
+      </span>
+      <svg
+        data-iso-cube={String(type)}
+        width={size}
+        height={size}
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        style={{ display: "block" }}
+      >
       {model.faces.map((face) => (
         <path
           key={face.tone}
@@ -85,6 +90,7 @@ export function CubeIcon({
           </text>
         </g>
       ) : null}
-    </svg>
+      </svg>
+    </button>
   );
 }

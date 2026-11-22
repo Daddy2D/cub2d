@@ -3,12 +3,12 @@ import { test, expect } from "@playwright/test";
 test("print form 2 keeps both levels inside the sheet", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Заголовок/).fill("Форма 2");
-  await page.getByLabel(/Сетка/).selectOption("11x15");
+  await page.getByLabel(/Размер листа/).selectOption("11x15");
   await page.getByRole("button", { name: /создать/i }).click();
-  await page.getByRole("button", { name: "Кубик 2" }).click();
+  await page.locator(".cube-grid [data-iso-cube='2']").click();
   await page.locator("[data-cell='1-1']").click();
-  await page.getByRole("button", { name: "+ уровень" }).click();
-  await page.getByRole("button", { name: "Кубик 2" }).click();
+  await page.getByRole("button", { name: "+" }).click();
+  await page.locator(".cube-grid [data-iso-cube='2']").click();
   await page.locator("[data-cell='1-1']").click();
   await page.getByRole("button", { name: "Печать" }).click();
   await expect(page.locator("[data-sheet]")).toHaveCount(2);

@@ -7,7 +7,7 @@ import { CubeSymbol } from "./CubeSymbol";
 import { roundedRoute } from "./smooth";
 
 const CELL = 100;
-const BASE = 44;
+export const SHEET_BASE = 64;
 
 export interface PlaybackView {
   t: number;
@@ -50,8 +50,8 @@ export function Sheet({
       : null;
   const atLevel = project.placements.filter((p) => p.cell.level === level);
   const below = project.placements.filter((p) => p.cell.level < level);
-  const width = cols * BASE * zoom;
-  const height = rows * BASE * zoom;
+  const width = cols * SHEET_BASE * zoom;
+  const height = rows * SHEET_BASE * zoom;
 
   return (
     <section
@@ -221,3 +221,4 @@ export function Sheet({
     </section>
   );
 }
+

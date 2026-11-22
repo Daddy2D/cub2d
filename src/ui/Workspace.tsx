@@ -1,6 +1,7 @@
 import type { Cell, Project } from "../../shared/schema";
+import { useRef } from "react";
 import type { RouteResult } from "../domain/solver";
-import { Sheet } from "../render2d/Sheet";
+import { Sheet, SHEET_BASE } from "../render2d/Sheet";
 
 export interface WorkspaceProps {
   project: Project;
@@ -32,6 +33,13 @@ export function Workspace({
   onLevel,
 }: WorkspaceProps) {
   const levels = Array.from({ length: maxLevel }, (_, index) => index + 1);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const fit = () => {
+    const width = areaRef.current?.clientWidth ?? 800;
+    const count = mode === "side" ? levels.length : 1;
+    const next = (width - 24) / (count * project.grid.cols * SHEET_BASE);
+    onZoom(Math.min(2, Math.max(0.5, Math.round(next * 10) / 10)));
+  };
   return (
     <div className="workspace">
       <div className="workspace-controls">
@@ -64,12 +72,12 @@ export function Workspace({
           />
           <span>{Math.round(zoom * 100)}%</span>
         </label>
-        <button type="button" onClick={() => onZoom(1)}>
+        <button type="button" onClick={fit}>
           По ширине
         </button>
       </div>
 
-      <div className={mode === "side" ? "sheets-row" : "sheets-stack"}>
+      <div ref={areaRef} className={mode === "side" ? "sheets-row" : "sheets-stack"}>
         {mode === "side"
           ? levels.map((sheetLevel) => (
               <Sheet

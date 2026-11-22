@@ -35,8 +35,10 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
-  const [viewMode, setViewMode] = useState<"stacked" | "side">("stacked");
-  const [zoom, setZoom] = useState(1);
+  const [viewMode, setViewMode] = useState<"stacked" | "side">(() =>
+    localStorage.getItem("cuboro-view") === "side" ? "side" : "stacked",
+  );
+  const [zoom, setZoom] = useState(() => Number(localStorage.getItem("cuboro-zoom")) || 1.25);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
     form: chooseForm(initialProject),
     color: true,
@@ -67,6 +69,11 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
     // The scene is recreated only when entering the 3D view; project changes use rebuild.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
+
+  useEffect(() => {
+    localStorage.setItem("cuboro-view", viewMode);
+    localStorage.setItem("cuboro-zoom", String(zoom));
+  }, [viewMode, zoom]);
 
   useEffect(() => {
     if (view === "3d") sceneRef.current?.rebuild(state.project, evaluation.route);
