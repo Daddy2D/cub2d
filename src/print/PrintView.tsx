@@ -53,6 +53,29 @@ function SlotGrid({
         </marker>
       </defs>
 
+      {Array.from({ length: cols + 1 }, (_, index) => (
+        <line
+          key={`v-${index}`}
+          x1={index * CELL}
+          y1={0}
+          x2={index * CELL}
+          y2={rows * CELL}
+          stroke="#c9d6e4"
+          strokeWidth={1}
+        />
+      ))}
+      {Array.from({ length: rows + 1 }, (_, index) => (
+        <line
+          key={`h-${index}`}
+          x1={0}
+          y1={index * CELL}
+          x2={cols * CELL}
+          y2={index * CELL}
+          stroke="#c9d6e4"
+          strokeWidth={1}
+        />
+      ))}
+
       {placements.map((placement) => (
         <g
           key={`shadow-${placement.id}`}
@@ -152,28 +175,6 @@ function SlotGrid({
         </text>
       ))}
 
-      {Array.from({ length: cols + 1 }, (_, index) => (
-        <line
-          key={`v-${index}`}
-          x1={index * CELL}
-          y1={0}
-          x2={index * CELL}
-          y2={rows * CELL}
-          stroke="#c9d6e4"
-          strokeWidth={1}
-        />
-      ))}
-      {Array.from({ length: rows + 1 }, (_, index) => (
-        <line
-          key={`h-${index}`}
-          x1={0}
-          y1={index * CELL}
-          x2={cols * CELL}
-          y2={index * CELL}
-          stroke="#c9d6e4"
-          strokeWidth={1}
-        />
-      ))}
     </svg>
   );
 }
