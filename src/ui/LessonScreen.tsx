@@ -122,7 +122,15 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
     setLoading(true);
     setMessage(null);
     const grid: Grid =
-      gridKey === "11x15" ? { cols: 11, rows: 15 } : gridKey === "5x8" ? { cols: 5, rows: 8 } : { cols: 11, rows: 8 };
+      gridKey === "6x6"
+        ? { cols: 6, rows: 6 }
+        : gridKey === "8x8"
+          ? { cols: 8, rows: 8 }
+          : gridKey === "11x15"
+            ? { cols: 11, rows: 15 }
+            : gridKey === "5x8"
+              ? { cols: 5, rows: 8 }
+              : { cols: 11, rows: 8 };
     const input: CreateLessonInput = { title, date, setProfile, grid };
     try {
       const lesson = await client.createLesson(input, teacherToken);
@@ -222,6 +230,8 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
               <label>
                 Сетка
                 <select value={gridKey} onChange={(event) => setGridKey(event.target.value)}>
+                  <option value="6x6">6 × 6</option>
+                  <option value="8x8">8 × 8</option>
                   <option value="11x8">11 × 8</option>
                   <option value="11x15">11 × 15</option>
                   <option value="5x8">5 × 8</option>
