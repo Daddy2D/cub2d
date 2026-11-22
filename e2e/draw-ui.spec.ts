@@ -1,9 +1,20 @@
 import { test, expect } from "@playwright/test";
 
 test("Draw-like sheet: isometric picker, views, zoom, playback", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
   await page.getByLabel(/Заголовок/).fill("Draw UI");
   await page.getByRole("button", { name: /создать/i }).click();
+  const sheet = page.locator("[data-sheet-level]").first();
+  await expect(sheet).toBeVisible();
+  const sheetBox = await sheet.boundingBox();
+  expect(sheetBox).not.toBeNull();
+  expect(sheetBox!.width).toBeLessThanOrEqual(1366);
+  expect(sheetBox!.y + sheetBox!.height).toBeLessThanOrEqual(768);
+  const noHorizontalScroll = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+  expect(noHorizontalScroll).toBe(true);
 
   await page.getByRole("button", { name: /Кубик 11/ }).click();
   await page.locator("[data-cell='1-1']").click();
