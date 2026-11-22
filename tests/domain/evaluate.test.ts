@@ -15,6 +15,29 @@ describe("evaluate", () => {
     expect(e.errors).toEqual([]);
     expect(e.score.total).toBeGreaterThan(0);
   });
+  it("marks a surface exit as working", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "base", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "low", type: 2, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("working");
+    expect(e.route.finish?.kind).toBe("surface");
+    expect(e.errors).toEqual([]);
+  });
+  it("marks a level-2 tunnel exit to the surface as working", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "n", type: 2, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "nbase", type: 1, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("working");
+    expect(e.route.finish?.kind).toBe("surface");
+    expect(e.errors).toEqual([]);
+  });
   it("marks a missing start as not working", () => {
     const e = evaluate(makeProject([]));
     expect(e.status).toBe("not-working");

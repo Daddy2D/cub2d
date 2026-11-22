@@ -333,13 +333,16 @@ export function solve(project: Project): RouteResult {
       continue;
     }
 
-    if (currentChannel.spec.kind === "groove" && placement.cell.level === 1 && isEmpty(project, targetCell)) {
+    if (
+      (currentChannel.spec.kind === "groove" || currentChannel.spec.kind === "tunnel") &&
+      isEmpty(project, targetCell)
+    ) {
       const dx = targetCell.col - placement.cell.col;
       const dy = -(targetCell.row - placement.cell.row);
       const end = {
         x: traversal.exit.point.x + dx * 0.5,
         y: traversal.exit.point.y + dy * 0.5,
-        z: 0.5,
+        z: Math.max(0.5, targetCell.level - 0.5),
       };
       segments.push({ kind: "surface", path: [traversal.exit.point, end] });
       append([end]);

@@ -91,6 +91,7 @@ export function Workspace({
                 active={sheetLevel === level}
                 zoom={zoom}
                 mode="side"
+                showLowerShadows
                 playback={playback}
                 onCellClick={onCellClick}
                 onActivate={() => onLevel(sheetLevel)}

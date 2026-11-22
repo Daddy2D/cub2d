@@ -17,6 +17,7 @@ describe("Workspace", () => {
     expect(onMode).toHaveBeenCalledWith("side");
     rerender(<Workspace project={project} route={route} selectedId={null} level={1} maxLevel={2} mode="side" zoom={1} onMode={onMode} onZoom={() => {}} onCellClick={() => {}} onLevel={() => {}} />);
     expect(document.querySelectorAll("[data-sheet-level]")).toHaveLength(2);
+    expect(document.querySelectorAll("[data-shadow]")).toHaveLength(1);
   });
   it("changes zoom through the slider", () => {
     const onZoom = vi.fn();

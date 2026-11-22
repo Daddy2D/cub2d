@@ -124,8 +124,18 @@ function SlotGrid({
 
       {route.segments.map((segment, index) => {
         if (segmentLevel(segment, project) !== level) return null;
+        if (!["tunnel", "drop", "descent", "surface"].includes(segment.kind)) return null;
         const screenPoints = segment.path.map((p) => ({ ...p, y: -p.y }));
         const d = smoothPath(screenPoints, CELL);
+        const hidden = segment.kind === "tunnel" || segment.kind === "drop" || segment.kind === "descent";
+        const start = segment.path[0];
+        const end = segment.path[segment.path.length - 1];
+        const descends = Boolean(start && end && start.z !== end.z);
+        const arrow =
+          segment.kind === "drop" ||
+          segment.kind === "descent" ||
+          segment.kind === "surface" ||
+          (segment.kind === "tunnel" && descends);
         return (
           <path
             key={`route-${index}`}
@@ -133,8 +143,8 @@ function SlotGrid({
             fill="none"
             stroke="#c0392b"
             strokeWidth={3}
-            strokeDasharray={segment.kind === "tunnel" || segment.kind === "drop" ? "6 4" : undefined}
-            markerEnd={segment.kind === "tunnel" || segment.kind === "drop" ? "url(#print-arrow)" : undefined}
+            strokeDasharray={hidden ? "6 4" : undefined}
+            markerEnd={arrow ? "url(#print-arrow)" : undefined}
           />
         );
       })}

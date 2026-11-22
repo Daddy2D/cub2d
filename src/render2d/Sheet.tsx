@@ -63,6 +63,7 @@ export function Sheet({
     <section
       className={`sheet-card ${active ? "active" : ""}`}
       data-sheet-level={level}
+      data-mode={mode}
       onMouseDown={onActivate}
     >
       <header className="sheet-title">Уровень {level}</header>
@@ -105,7 +106,7 @@ export function Sheet({
           />
         ))}
 
-        {mode === "stacked" && showLowerShadows
+        {showLowerShadows
           ? below.map((placement) => (
               <rect
                 key={`shadow-${placement.id}`}
@@ -146,8 +147,18 @@ export function Sheet({
 
         {route.segments.map((segment, index) => {
           if (segmentLevel(segment, project) !== level) return null;
+          if (!["tunnel", "drop", "descent", "surface"].includes(segment.kind)) return null;
           const screenPoints = segment.path.map((p) => ({ ...p, y: -p.y }));
           const d = smoothPath(screenPoints, CELL);
+          const hidden = segment.kind === "tunnel" || segment.kind === "drop" || segment.kind === "descent";
+          const start = segment.path[0];
+          const end = segment.path[segment.path.length - 1];
+          const descends = Boolean(start && end && start.z !== end.z);
+          const arrow =
+            segment.kind === "drop" ||
+            segment.kind === "descent" ||
+            segment.kind === "surface" ||
+            (segment.kind === "tunnel" && descends);
           return (
             <path
               key={`route-${index}`}
@@ -156,14 +167,10 @@ export function Sheet({
               fill="none"
               stroke="#c0392b"
               strokeWidth={3}
-              strokeDasharray={segment.kind === "tunnel" || segment.kind === "drop" ? "6 4" : undefined}
+              strokeDasharray={hidden ? "6 4" : undefined}
               strokeLinecap="round"
               strokeLinejoin="round"
-              markerEnd={
-                segment.kind === "tunnel" || segment.kind === "drop"
-                  ? `url(#sheet-arrow-${level})`
-                  : undefined
-              }
+              markerEnd={arrow ? `url(#sheet-arrow-${level})` : undefined}
             />
           );
         })}
