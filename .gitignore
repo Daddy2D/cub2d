@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-server/
+dev-dist/
 .playwright/
 .superpowers/
 test-results/
