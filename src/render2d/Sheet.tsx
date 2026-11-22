@@ -1,5 +1,8 @@
 import type { Cell, Project } from "../../shared/schema";
+import { useMemo } from "react";
 import type { RouteResult } from "../domain/solver";
+import { buildBallPath, positionAt } from "../render3d/ballAnimation";
+import { Ball } from "./Ball";
 import { CubeSymbol } from "./CubeSymbol";
 import { roundedRoute } from "./smooth";
 
@@ -34,11 +37,17 @@ export function Sheet({
   zoom,
   mode,
   showLowerShadows = false,
+  playback,
   onCellClick,
   onActivate,
 }: SheetProps) {
   const cols = project.grid.cols;
   const rows = project.grid.rows;
+  const ballPath = useMemo(() => buildBallPath(route), [route]);
+  const ballPoint =
+    playback && (playback.level === undefined || playback.level === level)
+      ? positionAt(ballPath, playback.t)
+      : null;
   const atLevel = project.placements.filter((p) => p.cell.level === level);
   const below = project.placements.filter((p) => p.cell.level < level);
   const width = cols * BASE * zoom;
@@ -159,6 +168,8 @@ export function Sheet({
             strokeWidth={4}
           />
         ) : null}
+
+        {ballPoint ? <Ball point={ballPoint} cell={CELL} /> : null}
 
         {Array.from({ length: rows + 1 }, (_, index) => (
           <line

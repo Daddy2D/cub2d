@@ -15,6 +15,7 @@ import { CubePanel } from "./CubePanel";
 import { EditorToolbar } from "./EditorToolbar";
 import { StatusBar } from "./StatusBar";
 import { SheetSizeDialog } from "./SheetSizeDialog";
+import { usePlayback } from "./usePlayback";
 import { useAutosave } from "./useAutosave";
 import { Warnings } from "./Warnings";
 
@@ -49,6 +50,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const queuedSignatureRef = useRef<string | null>(null);
   const evaluation = useMemo(() => evaluate(state.project), [state.project]);
+  const playback = usePlayback(evaluation.route, state.currentLevel);
   const autosave = useAutosave(state.project, save);
   const selected = state.project.placements.find((p) => p.id === state.selectedId) ?? null;
   const usage = inventoryUsage(state.project);
@@ -69,6 +71,17 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   useEffect(() => {
     if (view === "3d") sceneRef.current?.rebuild(state.project, evaluation.route);
   }, [view, state.project, evaluation.route]);
+
+  useEffect(() => {
+    if (
+      viewMode === "stacked" &&
+      playback.state.t > 0 &&
+      playback.state.level &&
+      playback.state.level !== state.currentLevel
+    ) {
+      dispatch({ type: "setLevel", level: playback.state.level });
+    }
+  }, [playback.state.level, playback.state.t, viewMode, state.currentLevel]);
 
   useEffect(() => {
     if (!sync) return;
@@ -257,11 +270,13 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         canUndo={state.history.length > 0}
         canRedo={state.future.length > 0}
         autosave={autosave}
+        speed={playback.state.speed}
         onUndo={() => dispatch({ type: "undo" })}
         onRedo={() => dispatch({ type: "redo" })}
-        onPlay={() => {}}
-        onPause={() => {}}
-        onRestart={() => {}}
+        onPlay={playback.play}
+        onPause={playback.pause}
+        onRestart={playback.restart}
+        onSpeed={playback.setSpeed}
         onStart={onStart}
         on3D={() => setView("3d")}
         onPrint={() => setView("print")}
@@ -291,6 +306,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
             maxLevel={state.maxLevel}
             mode={viewMode}
             zoom={zoom}
+            playback={{ t: playback.state.t, level: playback.state.level }}
             onMode={setViewMode}
             onZoom={setZoom}
             onCellClick={onCellClick}

@@ -10,6 +10,7 @@ export interface WorkspaceProps {
   maxLevel: number;
   mode: "stacked" | "side";
   zoom: number;
+  playback?: { t: number; level?: number };
   onMode: (mode: "stacked" | "side") => void;
   onZoom: (zoom: number) => void;
   onCellClick: (cell: Cell) => void;
@@ -24,6 +25,7 @@ export function Workspace({
   maxLevel,
   mode,
   zoom,
+  playback,
   onMode,
   onZoom,
   onCellClick,
@@ -79,6 +81,7 @@ export function Workspace({
                 active={sheetLevel === level}
                 zoom={zoom}
                 mode="side"
+                playback={playback}
                 onCellClick={onCellClick}
                 onActivate={() => onLevel(sheetLevel)}
               />
@@ -93,6 +96,7 @@ export function Workspace({
                 zoom={zoom}
                 mode="stacked"
                 showLowerShadows
+                playback={playback}
                 onCellClick={onCellClick}
               />
             )}

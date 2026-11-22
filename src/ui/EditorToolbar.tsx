@@ -5,11 +5,13 @@ export interface EditorToolbarProps {
   canUndo: boolean;
   canRedo: boolean;
   autosave: AutosaveStatus;
+  speed: number;
   onUndo: () => void;
   onRedo: () => void;
   onPlay: () => void;
   onPause: () => void;
   onRestart: () => void;
+  onSpeed: (speed: number) => void;
   onStart: () => void;
   on3D: () => void;
   onPrint: () => void;
@@ -23,11 +25,13 @@ export function EditorToolbar({
   canUndo,
   canRedo,
   autosave,
+  speed,
   onUndo,
   onRedo,
   onPlay,
   onPause,
   onRestart,
+  onSpeed,
   onStart,
   on3D,
   onPrint,
@@ -54,6 +58,11 @@ export function EditorToolbar({
       <button type="button" onClick={onRestart} aria-label="Сначала">
         ⟲
       </button>
+      <select value={speed} aria-label="Скорость шарика" onChange={(event) => onSpeed(Number(event.target.value))}>
+        <option value={0.5}>0.5×</option>
+        <option value={1}>1×</option>
+        <option value={2}>2×</option>
+      </select>
       <button type="button" onClick={onStart}>
         Старт
       </button>
