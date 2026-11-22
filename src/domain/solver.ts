@@ -26,6 +26,19 @@ export interface RouteResult {
   errors: RouteError[];
 }
 
+/**
+ * The level whose sheet should show a route segment. A descending segment
+ * belongs to the cube it runs through, even though its last point reaches the
+ * level below.
+ */
+export function segmentLevel(segment: RouteSegment, project: Project): number {
+  if (segment.placementId) {
+    const placement = project.placements.find((p) => p.id === segment.placementId);
+    if (placement) return placement.cell.level;
+  }
+  return Math.max(1, Math.ceil(segment.path[0]?.z ?? 1));
+}
+
 export function stateKey(placementId: string, channelId: string, direction: string): string {
   return `${placementId}:${channelId}:${direction}`;
 }
@@ -120,7 +133,7 @@ const traversalOf = (channel: WorldChannel, entry: WorldPort, placement: Placeme
     return { path, exit: null, end: path[path.length - 1], kind };
   }
   if (spec.kind === "drop") {
-    const path = orientPath(toWorld(spec.path as Vec3[]), spec.path[0]);
+    const path = toWorld(spec.path as Vec3[]);
     return { path, exit: channel.ports[0], end: path[path.length - 1], kind };
   }
   const other = channel.ports.find((p) => p.key !== entry.key) ?? null;

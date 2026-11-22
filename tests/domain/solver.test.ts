@@ -53,6 +53,27 @@ describe("solver", () => {
     expect(Math.max(...tunnel!.path.map((point) => point.x))).toBeGreaterThanOrEqual(2);
     expect(r.path.every((point) => point.z > 1)).toBe(true);
   });
+  it("keeps a level-2 drop continuous at every column", () => {
+    for (const col of [1, 2, 5]) {
+      const p = makeProject([
+        { id: "s", type: 12, cell: { col, row: 1, level: 2 }, rotation: 0, flipped: false },
+        { id: "n", type: 2, cell: { col: col + 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+        { id: "mk", type: "MK", cell: { col: col + 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+      ], { start: start("s") });
+      const r = solve(p);
+      expect(r.errors).toEqual([]);
+      expect(r.finish?.kind).toBe("mk");
+      const drop = r.segments.find((segment) => segment.placementId === "s" && segment.kind === "drop");
+      expect(drop).toBeTruthy();
+      expect(drop!.path[0].z).toBe(2);
+      expect(drop!.path[drop!.path.length - 1].z).toBe(1);
+      for (let index = 1; index < r.path.length; index += 1) {
+        const a = r.path[index - 1];
+        const b = r.path[index];
+        expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(1.05);
+      }
+    }
+  });
   it("12 aims its drop to a lower groove after rotation", () => {
     const p = makeProject([
       { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 90, flipped: false },

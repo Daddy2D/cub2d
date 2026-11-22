@@ -28,19 +28,19 @@ export function CubeIcon({
   title,
 }: CubeIconProps) {
   const model = buildIsoModel(type, orientation);
+  const label =
+    title ??
+    `Кубик ${type === "MK" ? "MK" : type}${count !== undefined ? `, осталось ${count}` : ""}`;
   return (
     <button
       type="button"
       className="cube-icon-button"
-      title={title ?? `Кубик ${type === "MK" ? "MK" : type}`}
-      aria-label={title ?? `${model.symbol}${count !== undefined ? count : ""} Кубик ${type === "MK" ? "MK" : type}`}
+      title={label}
       onClick={onClick}
+      disabled={!onClick}
       style={{ padding: 0, border: 0, background: "transparent", cursor: onClick ? "pointer" : "default" }}
     >
-      <span className="sr-only">
-        Кубик {type === "MK" ? "MK" : type}
-        {count !== undefined ? `, осталось ${count}` : ""}
-      </span>
+      <span className="sr-only">{label}</span>
       <svg
         data-iso-cube={String(type)}
         width={size}
@@ -78,18 +78,40 @@ export function CubeIcon({
             strokeWidth={2}
             strokeDasharray="3 2"
           />
-        ) : (
+        ) : channel.kind === "tunnel" ? (
           <path
             key={`c-${index}`}
             d={channel.d}
-            fill="#4b3620"
-            fillRule="evenodd"
-            stroke="#3a2a1a"
-            strokeWidth={1}
+            fill="none"
+            stroke="#4b3620"
+            strokeWidth={3}
+            strokeDasharray="4 3"
+            strokeLinecap="round"
           />
+        ) : (
+          <path key={`c-${index}`} d={channel.d} fill="#4b3620" stroke="#3a2a1a" strokeWidth={0.8} />
         ),
       )}
-      {model.drop ? <circle cx={model.drop.cx} cy={model.drop.cy} r={6} fill="#3a2a1a" /> : null}
+      {model.drop ? (
+        model.drop.hidden ? (
+          <circle
+            cx={model.drop.cx}
+            cy={model.drop.cy}
+            r={model.drop.smooth ? 6.5 : 4.5}
+            fill="none"
+            stroke="#8f764a"
+            strokeWidth={2}
+            strokeDasharray="3 2"
+          />
+        ) : (
+          <circle
+            cx={model.drop.cx}
+            cy={model.drop.cy}
+            r={model.drop.smooth ? 6.5 : 4.5}
+            fill="#3a2a1a"
+          />
+        )
+      ) : null}
       <text x={92} y={14} textAnchor="end" fontSize={13} fontWeight={800} fill="#1f5fa8">
         {model.symbol}
       </text>

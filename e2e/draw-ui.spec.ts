@@ -11,6 +11,11 @@ test("Draw-like sheet: isometric picker, views, zoom, playback", async ({ page }
   expect(sheetBox).not.toBeNull();
   expect(sheetBox!.width).toBeLessThanOrEqual(1366);
   expect(sheetBox!.y + sheetBox!.height).toBeLessThanOrEqual(768);
+  const statusBar = page.locator(".status-bar");
+  await expect(statusBar).toBeVisible();
+  const statusBox = await statusBar.boundingBox();
+  expect(statusBox).not.toBeNull();
+  expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(768);
   const noHorizontalScroll = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
   );
@@ -27,7 +32,12 @@ test("Draw-like sheet: isometric picker, views, zoom, playback", async ({ page }
   await page.getByRole("button", { name: "Стопка" }).click();
   await expect(page.getByRole("slider", { name: /масштаб/i })).toBeVisible();
   await page.getByRole("button", { name: "Играть" }).click();
+  const ball = page.locator("[data-ball] circle").first();
   await expect(page.locator("[data-ball]")).toBeVisible();
+  const startX = Number(await ball.getAttribute("cx"));
+  await expect
+    .poll(async () => Number(await ball.getAttribute("cx")), { timeout: 3000 })
+    .not.toBe(startX);
   await page.screenshot({ path: "test-results/draw-ui.png", fullPage: true });
 });
 

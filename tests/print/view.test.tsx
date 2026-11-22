@@ -35,7 +35,7 @@ describe("PrintView", () => {
     const route = { path: [], segments: [], touches: {}, totalTouches: 0, finish: null, errors: [] };
     const { container } = render(<PrintView project={project} route={route} options={{ form: 2, color: true, includeCheck: false }} onPrint={() => {}} />);
     const grid = container.querySelector("svg[data-level='1']") as SVGElement;
-    expect(Number.parseFloat(grid.style.width)).toBeCloseTo(124.52, 2);
-    expect(Number.parseFloat(grid.style.height)).toBeCloseTo(168.52, 2);
+    expect(Number.parseFloat(grid.style.width)).toBeCloseTo(126.72, 2);
+    expect(Number.parseFloat(grid.style.height)).toBeCloseTo(170.72, 2);
   });
 });

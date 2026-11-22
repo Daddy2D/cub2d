@@ -8,9 +8,11 @@ export interface CubeSymbolProps {
   orientation: Orientation;
   covered?: boolean;
   selected?: boolean;
+  /** False when the parent draws the number on a layer above the route. */
+  showNumber?: boolean;
 }
 
-export function CubeSymbol({ type, orientation, covered = false, selected = false }: CubeSymbolProps) {
+export function CubeSymbol({ type, orientation, covered = false, selected = false, showNumber = true }: CubeSymbolProps) {
   const model = buildSymbolModel(type, orientation, covered);
   const corner = pickNumberCorner([]);
   const badge = {
@@ -68,12 +70,14 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
           <circle cx={model.drop.cx} cy={model.drop.cy} r={8} fill="#101820" />
         </g>
       ) : null}
-      <g data-number-corner={corner}>
-        <rect x={badge.x} y={badge.y} width={32} height={15} rx={3} fill="#fffdf8" opacity={0.92} />
-        <text x={badge.textX} y={badge.textY} textAnchor={badge.anchor} fontSize={12} fontWeight={700} fill="#1f5fa8">
-          {model.symbol}
-        </text>
-      </g>
+      {showNumber ? (
+        <g data-number-corner={corner}>
+          <rect x={badge.x} y={badge.y} width={32} height={15} rx={3} fill="#fffdf8" opacity={0.92} />
+          <text x={badge.textX} y={badge.textY} textAnchor={badge.anchor} fontSize={12} fontWeight={700} fill="#1f5fa8">
+            {model.symbol}
+          </text>
+        </g>
+      ) : null}
     </g>
   );
 }

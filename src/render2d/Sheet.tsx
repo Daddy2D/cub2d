@@ -1,7 +1,7 @@
 import type { Cell, Project } from "../../shared/schema";
 import { useMemo } from "react";
 import { getCube } from "../domain/catalog";
-import type { RouteResult } from "../domain/solver";
+import { segmentLevel, type RouteResult } from "../domain/solver";
 import { buildBallPath, positionAt } from "../render3d/ballAnimation";
 import { Ball } from "./Ball";
 import { CubeSymbol } from "./CubeSymbol";
@@ -132,14 +132,14 @@ export function Sheet({
                   candidate.cell.level === placement.cell.level + 1,
               )}
               selected={placement.id === selectedId}
+              showNumber={false}
             />
           </g>
         ))}
 
         {route.segments.map((segment, index) => {
-          const points = segment.path.filter((p) => p.z >= level - 1.01 && p.z <= level + 0.01);
-          if (points.length < 2) return null;
-          const screenPoints = points.map((p) => ({ ...p, y: -p.y }));
+          if (segmentLevel(segment, project) !== level) return null;
+          const screenPoints = segment.path.map((p) => ({ ...p, y: -p.y }));
           const d = smoothPath(screenPoints, CELL);
           return (
             <path

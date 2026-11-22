@@ -40,9 +40,9 @@ const loadViewMode = (): "stacked" | "side" => {
 
 const loadZoom = (): number => {
   try {
-    return Number(localStorage.getItem("cuboro-zoom")) || 1.1;
+    return Number(localStorage.getItem("cuboro-zoom")) || 1;
   } catch {
-    return 1.1;
+    return 1;
   }
 };
 

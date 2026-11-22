@@ -1,7 +1,8 @@
-import type { CubeTypeId, Side } from "../../shared/schema";
+import type { CubeTypeId } from "../../shared/schema";
 import { getCube } from "../domain/catalog";
 import { effectiveGrooves, orientChannel } from "../domain/orientation";
 import type { Orientation, Vec3 } from "../domain/types";
+import { quadControl } from "./smooth";
 
 export interface IsoFace {
   d: string;
@@ -10,7 +11,7 @@ export interface IsoFace {
 
 export interface IsoChannel {
   d: string;
-  kind: "groove" | "tunnel" | "drop" | "cover";
+  kind: "groove" | "tunnel" | "drop" | "cover" | "hole";
 }
 
 export interface IsoModel {
@@ -18,7 +19,7 @@ export interface IsoModel {
   symbol: string;
   faces: IsoFace[];
   channels: IsoChannel[];
-  drop: { cx: number; cy: number } | null;
+  drop: { cx: number; cy: number; hidden: boolean; smooth: boolean } | null;
 }
 
 const project = (p: Vec3): { x: number; y: number } => ({
@@ -42,18 +43,16 @@ const line = (points: Vec3[]): string =>
     })
     .join(" ");
 
-const sidePoint = (side: Side, z: number): Vec3 => {
-  switch (side) {
-    case "N":
-      return { x: 0.5, y: 1, z };
-    case "E":
-      return { x: 1, y: 0.5, z };
-    case "S":
-      return { x: 0.5, y: 0, z };
-    case "W":
-      return { x: 0, y: 0.5, z };
-  }
+const curve = (points: Vec3[]): string => {
+  if (points.length < 3) return line(points);
+  const start = project(points[0]);
+  const control = project(quadControl(points[0], points[1], points[points.length - 1]));
+  const end = project(points[points.length - 1]);
+  return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} Q ${control.x.toFixed(1)} ${control.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 };
+
+const circle = (p: { x: number; y: number }, radius: number): string =>
+  `M ${(p.x - radius).toFixed(1)} ${p.y.toFixed(1)} a ${radius} ${radius} 0 1 0 ${radius * 2} 0 a ${radius} ${radius} 0 1 0 ${-radius * 2} 0`;
 
 export function buildIsoModel(type: CubeTypeId, orientation: Orientation): IsoModel {
   const spec = getCube(type);
@@ -89,26 +88,30 @@ export function buildIsoModel(type: CubeTypeId, orientation: Orientation): IsoMo
 
   const channels: IsoChannel[] = [];
   for (const groove of grooves.top) {
-    channels.push({ d: line(groove.path), kind: "groove" });
+    channels.push({ d: curve(groove.path), kind: "groove" });
   }
   for (const groove of grooves.bottom) {
-    channels.push({ d: line(groove.path), kind: "cover" });
+    channels.push({ d: curve(groove.path), kind: "cover" });
   }
   for (const tunnel of spec.tunnels) {
     const oriented = orientChannel(tunnel, orientation);
-    for (const port of oriented.ports) {
-      const p = project(sidePoint(port.side, port.surface === "bottom" ? 0 : 0.5));
-      channels.push({
-        d: `M ${p.x - 4} ${p.y} A 4 4 0 1 0 ${p.x + 4} ${p.y} A 4 4 0 1 0 ${p.x - 4} ${p.y} Z`,
-        kind: "tunnel",
-      });
+    channels.push({ d: curve(oriented.path), kind: "tunnel" });
+    for (const endpoint of [oriented.path[0], oriented.path[oriented.path.length - 1]]) {
+      const visible = endpoint.x > 0.999 || endpoint.y > 0.999;
+      if (visible) channels.push({ d: circle(project(endpoint), 3.6), kind: "hole" });
     }
   }
 
-  let drop: { cx: number; cy: number } | null = null;
+  let drop: IsoModel["drop"] = null;
   if (spec.drop) {
-    const p = project({ x: 0.5, y: 0.5, z: 1 });
-    drop = { cx: p.x, cy: p.y };
+    const oriented = orientChannel(spec.drop, orientation);
+    const p = project(oriented.path[0]);
+    drop = {
+      cx: p.x,
+      cy: p.y,
+      hidden: oriented.path[0].z < 0.5,
+      smooth: oriented.path[oriented.path.length - 1].z < 0.25,
+    };
   }
 
   return {

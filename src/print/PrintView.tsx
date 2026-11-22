@@ -3,7 +3,7 @@ import { buildPrintPages, type PrintOptions } from "./layout";
 import { getCube } from "../domain/catalog";
 import { CubeSymbol } from "../render2d/CubeSymbol";
 import { smoothPath } from "../render2d/smooth";
-import type { RouteResult } from "../domain/solver";
+import { segmentLevel, type RouteResult } from "../domain/solver";
 import type { Evaluation } from "../domain/evaluate";
 import "./print.css";
 
@@ -31,7 +31,7 @@ function SlotGrid({
   rows: number;
 }) {
   const placements = project.placements.filter((p) => p.cell.level === level);
-  const margin = 16;
+  const margin = 26;
 
   return (
     <svg
@@ -111,14 +111,14 @@ function SlotGrid({
                 candidate.cell.row === placement.cell.row &&
                 candidate.cell.level === placement.cell.level + 1,
             )}
+            showNumber={false}
           />
         </g>
       ))}
 
       {route.segments.map((segment, index) => {
-        const points = segment.path.filter((p) => p.z >= level - 1.01 && p.z <= level + 0.01);
-        if (points.length < 2) return null;
-        const screenPoints = points.map((p) => ({ ...p, y: -p.y }));
+        if (segmentLevel(segment, project) !== level) return null;
+        const screenPoints = segment.path.map((p) => ({ ...p, y: -p.y }));
         const d = smoothPath(screenPoints, CELL);
         return (
           <path
@@ -178,12 +178,12 @@ function SlotGrid({
       ))}
 
       {Array.from({ length: cols }, (_, index) => (
-        <text key={`pc-${index}`} x={(index + 0.5) * CELL} y={-4} textAnchor="middle" fontSize={8} fill="#556575">
+        <text key={`pc-${index}`} x={(index + 0.5) * CELL} y={-6} textAnchor="middle" fontSize={18} fill="#556575">
           {index + 1}
         </text>
       ))}
       {Array.from({ length: rows }, (_, index) => (
-        <text key={`pr-${index}`} x={-4} y={(index + 0.5) * CELL + 3} textAnchor="end" fontSize={8} fill="#556575">
+        <text key={`pr-${index}`} x={-6} y={(index + 0.5) * CELL + 6} textAnchor="end" fontSize={18} fill="#556575">
           {String.fromCharCode(65 + index)}
         </text>
       ))}
