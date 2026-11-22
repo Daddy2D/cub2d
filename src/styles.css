@@ -125,6 +125,13 @@ button.active {
   text-align: left;
 }
 
+.works-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
 .project-delete {
   width: 38px;
   color: #8e2b22;

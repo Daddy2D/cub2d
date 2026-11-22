@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-server/
+dist-standalone/
 dev-dist/
 .playwright/
 .superpowers/
@@ -11,3 +12,5 @@ release/
 *.sqlite
 jwt-secret.txt
 
+
+__pycache__/

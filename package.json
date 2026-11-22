@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:standalone": "cross-env VITE_STANDALONE=1 vite build --outDir dist-standalone",
+    "package:linux": "npm run build:standalone && powershell -ExecutionPolicy Bypass -File scripts/package-linux.ps1",
     "preview": "vite preview",
     "test": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
     "test:watch": "cross-env NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest",

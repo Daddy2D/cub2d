@@ -4,6 +4,7 @@ import { EditorScreen } from "./ui/EditorScreen";
 import { LessonScreen } from "./ui/LessonScreen";
 import { NewProjectForm } from "./ui/NewProjectForm";
 import { openDb, type ProjectSummary } from "./storage/db";
+import { exportWorks, importWorks } from "./storage/exportImport";
 import { createProjectRepo, type ProjectRepo } from "./storage/projectRepo";
 import { createSyncClient } from "./sync/client";
 import { SyncQueue } from "./sync/queue";
@@ -31,8 +32,9 @@ interface SavedSession {
   projectId: string;
 }
 
-const loadSession = (): SavedSession | null => {
-  try {
+const standalone = import.meta.env.VITE_STANDALONE === "1";
+
+const loadSession = (): SavedSession | null => {  try {
     const raw = sessionStorage.getItem("cuboro-session");
     return raw ? (JSON.parse(raw) as SavedSession) : null;
   } catch {
@@ -53,9 +55,11 @@ export default function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<ProjectSummary | null>(null);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
   const [mode, setMode] = useState<"local" | "lesson">("local");
   const [session, setSession] = useState<SavedSession | null>(() => loadSession());
   const repoRef = useRef<ProjectRepo | null>(null);
+  const archiveInputRef = useRef<HTMLInputElement | null>(null);
   const queue = useMemo(
     () => new SyncQueue(session ? `cuboro-sync-queue:${session.projectId}` : undefined),
     [session?.projectId],
@@ -114,6 +118,38 @@ export default function App() {
     if (project?.id === summary.id) setProject(null);
   };
 
+  const download = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAll = async () => {
+    const repo = repoRef.current;
+    if (!repo) return;
+    const all = (await Promise.all(projects.map((item) => repo.get(item.id)))).filter(
+      (item): item is Project => Boolean(item),
+    );
+    if (all.length === 0) return;
+    download(exportWorks(all), `cuboro-works-${today()}.json`);
+  };
+
+  const importArchive = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const works = importWorks(await file.text());
+      for (const work of works) await save(work);
+      const list = await repoRef.current?.list();
+      if (list) setProjects(list);
+      setArchiveError(null);
+    } catch {
+      setArchiveError("Не удалось прочитать файл работ");
+    }
+  };
+
   if (mode === "lesson") {
     return (
       <LessonScreen
@@ -164,9 +200,11 @@ export default function App() {
           setProject(created);
         }}
       />
-      <button type="button" onClick={() => setMode("lesson")}>
-        Войти по коду урока
-      </button>
+      {!standalone ? (
+        <button type="button" onClick={() => setMode("lesson")}>
+          Войти по коду урока
+        </button>
+      ) : null}
 
       {projects.length > 0 ? (
         <section className="project-list">
@@ -190,6 +228,32 @@ export default function App() {
           ))}
         </section>
       ) : null}
+
+      <section className="project-list">
+        <h2>Архив работ</h2>
+        <p className="muted">
+          Для переноса работ на другой ноутбук или сдачи учителю. Файл содержит все работы.
+        </p>
+        <div className="works-actions">
+          <button type="button" onClick={() => void exportAll()} disabled={projects.length === 0}>
+            Экспорт всех работ
+          </button>
+          <button type="button" onClick={() => archiveInputRef.current?.click()}>
+            Импорт работ
+          </button>
+        </div>
+        {archiveError ? <p className="dialog-warning">{archiveError}</p> : null}
+        <input
+          ref={archiveInputRef}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => {
+            void importArchive(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+      </section>
 
       {deleteTarget ? (
         <div className="dialog-backdrop" role="presentation">
