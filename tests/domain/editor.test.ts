@@ -56,4 +56,13 @@ describe("editor reducer", () => {
     expect(s.maxLevel).toBe(2);
     expect(s.notice).toMatch(/уров/);
   });
+  it("resizes only when no cube is outside", () => {
+    let s = editorReducer(base(), { type: "place", cell: { col: 8, row: 1, level: 1 }, cubeType: 2 });
+    s = editorReducer(s, { type: "resizeSheet", grid: { cols: 6, rows: 8 } });
+    expect(s.project.grid).toEqual({ cols: 11, rows: 8 });
+    expect(s.notice).toMatch(/границ/i);
+    s = editorReducer(s, { type: "move", id: s.selectedId!, cell: { col: 1, row: 1, level: 1 } });
+    s = editorReducer(s, { type: "resizeSheet", grid: { cols: 6, rows: 8 } });
+    expect(s.project.grid).toEqual({ cols: 6, rows: 8 });
+  });
 });

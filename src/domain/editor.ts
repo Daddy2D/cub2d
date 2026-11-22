@@ -1,4 +1,5 @@
-import type { Cell, CubeTypeId, Placement, Project, Rotation, Side } from "../../shared/schema";
+import type { Cell, CubeTypeId, Grid, Placement, Project, Rotation, Side } from "../../shared/schema";
+import { applyResize } from "./sheet";
 
 export interface EditorState {
   project: Project;
@@ -27,6 +28,7 @@ export type EditorAction =
   | { type: "setTool"; tool: EditorState["tool"] }
   | { type: "setType"; cubeType: CubeTypeId }
   | { type: "setRevision"; revision: number }
+  | { type: "resizeSheet"; grid: Grid }
   | { type: "undo" }
   | { type: "redo" }
   | { type: "replaceProject"; project: Project };
@@ -199,6 +201,13 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...state, selectedType: action.cubeType, tool: "select" };
     case "setRevision":
       return { ...state, project: { ...state.project, revision: action.revision } };
+    case "resizeSheet": {
+      try {
+        return commit(state, applyResize(state.project, action.grid));
+      } catch {
+        return { ...state, notice: "Сначала перенесите кубики за границы листа" };
+      }
+    }
     case "undo": {
       const previous = state.history[state.history.length - 1];
       if (!previous) return state;

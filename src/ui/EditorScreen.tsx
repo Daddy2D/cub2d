@@ -14,6 +14,7 @@ import { Workspace } from "./Workspace";
 import { CubePanel } from "./CubePanel";
 import { EditorToolbar } from "./EditorToolbar";
 import { StatusBar } from "./StatusBar";
+import { SheetSizeDialog } from "./SheetSizeDialog";
 import { useAutosave } from "./useAutosave";
 import { Warnings } from "./Warnings";
 
@@ -31,6 +32,7 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
 export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [sizeOpen, setSizeOpen] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
   const [viewMode, setViewMode] = useState<"stacked" | "side">("stacked");
   const [zoom, setZoom] = useState(1);
@@ -263,7 +265,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         onStart={onStart}
         on3D={() => setView("3d")}
         onPrint={() => setView("print")}
-        onMore={() => {}}
+        onMore={() => setSizeOpen(true)}
         onExport={onExport}
         onImport={onImport}
       />
@@ -339,6 +341,16 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
 
       {state.notice ? <div className="notice">{state.notice}</div> : null}
       {importError ? <div className="notice">{importError}</div> : null}
+
+      <SheetSizeDialog
+        open={sizeOpen}
+        project={state.project}
+        onClose={() => setSizeOpen(false)}
+        onApply={(next) => {
+          dispatch({ type: "resizeSheet", grid: next.grid });
+          setSizeOpen(false);
+        }}
+      />
     </div>
   );
 }

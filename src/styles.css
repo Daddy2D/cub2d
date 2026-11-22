@@ -365,6 +365,62 @@ button.active {
   color: #8e2b22;
 }
 
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 30, 45, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+
+.dialog {
+  width: min(420px, 92vw);
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.dialog label {
+  display: grid;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.dialog input {
+  border: 1px solid #b9c9d8;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.dialog-warning {
+  background: #fff3f1;
+  border: 1px solid #e2a39d;
+  border-radius: 8px;
+  padding: 7px;
+  color: #8e2b22;
+}
+
+.dialog-warning ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 .palette {
   display: grid;
   grid-template-columns: 1fr 1fr;
