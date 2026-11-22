@@ -14,11 +14,12 @@ Copy-Item $source (Join-Path $out "dist") -Recurse
 Copy-Item (Join-Path $root "server\serve.py") (Join-Path $out "serve.py")
 Copy-Item (Join-Path $root "server\start.sh") (Join-Path $out "start.sh")
 Copy-Item (Join-Path $root "server\install.sh") (Join-Path $out "install.sh")
+Copy-Item (Join-Path $root "server\check.sh") (Join-Path $out "check.sh")
 Copy-Item (Join-Path $root "docs\linux-offline.md") (Join-Path $out "README-linux.md")
 Copy-Item (Join-Path $root "docs\teacher-guide.md") (Join-Path $out "teacher-guide.md")
 
 # Linux scripts must have LF endings and no BOM.
-foreach ($name in @("start.sh", "install.sh", "serve.py")) {
+foreach ($name in @("start.sh", "install.sh", "check.sh", "serve.py")) {
   $path = Join-Path $out $name
   $text = [System.IO.File]::ReadAllText($path).Replace("`r`n", "`n").Replace("`r", "`n")
   [System.IO.File]::WriteAllText($path, $text, [System.Text.UTF8Encoding]::new($false))

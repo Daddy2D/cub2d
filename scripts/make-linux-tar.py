@@ -6,7 +6,7 @@ import tarfile
 
 source, destination = sys.argv[1], sys.argv[2]
 root_name = os.path.basename(os.path.normpath(source))
-executables = {"start.sh", "install.sh", "serve.py"}
+executables = {"start.sh", "install.sh", "check.sh", "serve.py"}
 
 
 def normalize(member):

@@ -3,7 +3,7 @@
 set -eu
 
 DIR=$(cd "$(dirname "$0")" && pwd)
-chmod +x "$DIR/start.sh" "$DIR/serve.py"
+chmod +x "$DIR/start.sh" "$DIR/serve.py" "$DIR/check.sh"
 
 ENTRY="[Desktop Entry]
 Type=Application
