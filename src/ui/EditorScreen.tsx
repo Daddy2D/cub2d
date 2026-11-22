@@ -30,15 +30,29 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
     (p) => p.cell.col === cell.col && p.cell.row === cell.row && p.cell.level === cell.level,
   );
 
+const loadViewMode = (): "stacked" | "side" => {
+  try {
+    return localStorage.getItem("cuboro-view") === "side" ? "side" : "stacked";
+  } catch {
+    return "stacked";
+  }
+};
+
+const loadZoom = (): number => {
+  try {
+    return Number(localStorage.getItem("cuboro-zoom")) || 1.1;
+  } catch {
+    return 1.1;
+  }
+};
+
 export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) {
   const [state, dispatch] = useReducer(editorReducer, initialProject, createEditorState);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [view, setView] = useState<"editor" | "print" | "3d">("editor");
-  const [viewMode, setViewMode] = useState<"stacked" | "side">(() =>
-    localStorage.getItem("cuboro-view") === "side" ? "side" : "stacked",
-  );
-  const [zoom, setZoom] = useState(() => Number(localStorage.getItem("cuboro-zoom")) || 1.1);
+  const [viewMode, setViewMode] = useState<"stacked" | "side">(loadViewMode);
+  const [zoom, setZoom] = useState(loadZoom);
   const [printOptions, setPrintOptions] = useState<PrintOptions>({
     form: chooseForm(initialProject),
     color: true,
@@ -71,8 +85,12 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
   }, [view]);
 
   useEffect(() => {
-    localStorage.setItem("cuboro-view", viewMode);
-    localStorage.setItem("cuboro-zoom", String(zoom));
+    try {
+      localStorage.setItem("cuboro-view", viewMode);
+      localStorage.setItem("cuboro-zoom", String(zoom));
+    } catch {
+      // Storage may be unavailable; the editor still works.
+    }
   }, [viewMode, zoom]);
 
   useEffect(() => {
@@ -81,6 +99,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
 
   useEffect(() => {
     if (
+      playback.state.playing &&
       viewMode === "stacked" &&
       playback.state.t > 0 &&
       playback.state.level &&
@@ -274,6 +293,7 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
 
       <EditorToolbar
         title={state.project.title}
+        onTitleChange={(title) => dispatch({ type: "setTitle", title })}
         canUndo={state.history.length > 0}
         canRedo={state.future.length > 0}
         autosave={autosave}
@@ -286,7 +306,10 @@ export function EditorScreen({ initialProject, save, sync }: EditorScreenProps) 
         onSpeed={playback.setSpeed}
         onStart={onStart}
         on3D={() => setView("3d")}
-        onPrint={() => setView("print")}
+        onPrint={() => {
+          setPrintOptions((options) => ({ ...options, form: chooseForm(state.project) }));
+          setView("print");
+        }}
         onMore={() => setSizeOpen(true)}
         onExport={onExport}
         onImport={onImport}

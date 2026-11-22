@@ -34,6 +34,12 @@ describe("print layout", () => {
     const plan = buildPrintPages(p, { ...opts, form: 4 });
     expect(plan.pages[0].slots.filter((s) => s.level).length).toBe(1);
   });
+  it("accepts a 3×3 sheet on form 4", () => {
+    const p = makeProject([], { grid: { cols: 3, rows: 3 } });
+    const plan = buildPrintPages(p, { ...opts, form: 4 });
+    expect(plan.warnings).toEqual([]);
+    expect(plan.pages).toHaveLength(1);
+  });
   it("gives each form-2 level its own page to avoid clipping", () => {
     const p = makeProject([
       { id: "a", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },

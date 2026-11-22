@@ -68,17 +68,27 @@ export function CubeIcon({
             strokeWidth={7}
             strokeLinecap="round"
           />
+        ) : channel.kind === "cover" ? (
+          <path
+            key={`c-${index}`}
+            d={channel.d}
+            fill="none"
+            stroke="#8f764a"
+            strokeWidth={2}
+            strokeDasharray="3 2"
+          />
         ) : (
           <path
             key={`c-${index}`}
             d={channel.d}
-            fill={channel.kind === "drop" ? "#3a2a1a" : "#4b3620"}
+            fill="#4b3620"
             fillRule="evenodd"
             stroke="#3a2a1a"
             strokeWidth={1}
           />
         ),
       )}
+      {model.drop ? <circle cx={model.drop.cx} cy={model.drop.cy} r={6} fill="#3a2a1a" /> : null}
       <text x={92} y={14} textAnchor="end" fontSize={13} fontWeight={800} fill="#1f5fa8">
         {model.symbol}
       </text>

@@ -11,7 +11,9 @@ export function smoothPath(points: Vec3[], cell: number): string {
 
   let d = `M ${fmt(points[0].x * cell)} ${fmt(points[0].y * cell)}`;
   if (points.length === 3) {
-    const [, control, end] = points;
+    const start = points[0];
+    const end = points[2];
+    const control = { x: start.x, y: end.y };
     d += ` Q ${fmt(control.x * cell)} ${fmt(control.y * cell)} ${fmt(end.x * cell)} ${fmt(end.y * cell)}`;
     return d;
   }

@@ -74,7 +74,7 @@ const emptyPage = (index: number, form: FormId): PrintPage => ({
 
 export function buildPrintPages(project: Project, options: PrintOptions): PrintPlan {
   const warnings: PrintWarning[] = [];
-  if (options.form === 4 && project.grid.cols !== 5) {
+  if (options.form === 4 && project.grid.cols > 5) {
     warnings.push({
       code: "form-too-small",
       message: "Бланк 4 рассчитан на сетку 5×8; выберите бланк 1 или 2",

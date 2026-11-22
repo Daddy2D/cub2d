@@ -30,12 +30,12 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
             fill="none"
             stroke="#1f5fa8"
             strokeWidth={2}
-            strokeLinecap="round"
+            strokeLinecap="butt"
           />
         ) : (
           <g key={`top-${index}`}>
-            <path d={channel.d} fill="none" stroke="#1f5fa8" strokeWidth={22} strokeLinecap="round" />
-            <path d={channel.d} fill="none" stroke="#ffffff" strokeWidth={18} strokeLinecap="round" />
+            <path d={channel.d} fill="none" stroke="#1f5fa8" strokeWidth={22} strokeLinecap="butt" />
+            <path d={channel.d} fill="none" stroke="#ffffff" strokeWidth={18} strokeLinecap="butt" />
           </g>
         ),
       )}
@@ -46,7 +46,7 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
           fill="none"
           stroke="#1f5fa8"
           strokeWidth={2}
-          strokeLinecap="round"
+          strokeLinecap="butt"
         />
       ))}
       {model.tunnels.map((channel, index) => (
@@ -57,7 +57,7 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
           stroke="#1f5fa8"
           strokeWidth={2}
           strokeDasharray="5 4"
-          strokeLinecap="round"
+          strokeLinecap="butt"
         />
       ))}
       {model.drop ? (
@@ -77,3 +77,4 @@ export function CubeSymbol({ type, orientation, covered = false, selected = fals
     </g>
   );
 }
+

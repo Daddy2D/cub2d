@@ -40,6 +40,19 @@ describe("solver", () => {
     expect(solve(reversed).finish?.kind).toBe("mk");
     expect(solve(reversed).errors).toEqual([]);
   });
+  it("returns absolute route points and the correct level", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "n", type: 2, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "mk", type: "MK", cell: { col: 3, row: 1, level: 2 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    const tunnel = r.segments.find((segment) => segment.placementId === "n");
+    expect(tunnel).toBeTruthy();
+    expect(Math.min(...tunnel!.path.map((point) => point.x))).toBeGreaterThanOrEqual(1);
+    expect(Math.max(...tunnel!.path.map((point) => point.x))).toBeGreaterThanOrEqual(2);
+    expect(r.path.every((point) => point.z > 1)).toBe(true);
+  });
   it("12 aims its drop to a lower groove after rotation", () => {
     const p = makeProject([
       { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 90, flipped: false },

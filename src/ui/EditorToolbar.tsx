@@ -2,6 +2,7 @@ import type { AutosaveStatus } from "./useAutosave";
 
 export interface EditorToolbarProps {
   title: string;
+  onTitleChange: (title: string) => void;
   canUndo: boolean;
   canRedo: boolean;
   autosave: AutosaveStatus;
@@ -22,6 +23,7 @@ export interface EditorToolbarProps {
 
 export function EditorToolbar({
   title,
+  onTitleChange,
   canUndo,
   canRedo,
   autosave,
@@ -41,7 +43,12 @@ export function EditorToolbar({
 }: EditorToolbarProps) {
   return (
     <header className="draw-toolbar">
-      <strong className="draw-title">{title || "CUBORO"}</strong>
+      <input
+        className="draw-title"
+        aria-label="Название работы"
+        value={title}
+        onChange={(event) => onTitleChange(event.target.value)}
+      />
       <button type="button" onClick={onUndo} disabled={!canUndo} aria-label="Отменить">
         ↶
       </button>

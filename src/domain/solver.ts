@@ -104,20 +104,27 @@ interface Traversal {
   kind: RouteSegment["kind"];
 }
 
-const traversalOf = (channel: WorldChannel, entry: WorldPort): Traversal => {
+const traversalOf = (channel: WorldChannel, entry: WorldPort, placement: Placement): Traversal => {
+  const origin = {
+    x: placement.cell.col - 1,
+    y: -placement.cell.row,
+    z: placement.cell.level - 1,
+  };
+  const toWorld = (points: Vec3[]): Vec3[] =>
+    points.map((p) => ({ x: p.x + origin.x, y: p.y + origin.y, z: p.z + origin.z }));
   const spec = channel.spec;
   const kind: RouteSegment["kind"] =
     spec.kind === "drop" ? "drop" : spec.kind === "tunnel" ? "tunnel" : "groove";
   if (spec.shape === "cross-arm" && channel.ports.length === 1) {
-    const path = orientPath(spec.path as Vec3[], entry.point);
+    const path = orientPath(toWorld(spec.path as Vec3[]), entry.point);
     return { path, exit: null, end: path[path.length - 1], kind };
   }
   if (spec.kind === "drop") {
-    const path = orientPath(spec.path as Vec3[], spec.path[0]);
+    const path = orientPath(toWorld(spec.path as Vec3[]), spec.path[0]);
     return { path, exit: channel.ports[0], end: path[path.length - 1], kind };
   }
   const other = channel.ports.find((p) => p.key !== entry.key) ?? null;
-  const path = orientPath(spec.path as Vec3[], entry.point);
+  const path = orientPath(toWorld(spec.path as Vec3[]), entry.point);
   return { path, exit: other, end: path[path.length - 1], kind };
 };
 
@@ -255,7 +262,12 @@ export function solve(project: Project): RouteResult {
       }
     }
 
-    const traversal = traversalOf(currentChannel, entryPort);
+    const placement = project.placements.find((p) => p.id === currentChannel.placementId);
+    if (!placement) {
+      errors.push({ code: "dead-end", message: "Кубик не найден" });
+      break;
+    }
+    const traversal = traversalOf(currentChannel, entryPort, placement);
     segments.push({
       kind: traversal.kind,
       placementId: currentChannel.placementId,
@@ -280,11 +292,6 @@ export function solve(project: Project): RouteResult {
       continue;
     }
 
-    const placement = project.placements.find((p) => p.id === currentChannel.placementId);
-    if (!placement) {
-      errors.push({ code: "dead-end", message: "Кубик не найден" });
-      break;
-    }
     const levelDelta = currentChannel.spec.exit?.levelDelta ?? 0;
     const targetCell = neighborCell(placement.cell, traversal.exit.side, levelDelta);
     const mk = mkAt(project, targetCell);

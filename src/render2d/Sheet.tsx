@@ -5,7 +5,7 @@ import type { RouteResult } from "../domain/solver";
 import { buildBallPath, positionAt } from "../render3d/ballAnimation";
 import { Ball } from "./Ball";
 import { CubeSymbol } from "./CubeSymbol";
-import { roundedRoute } from "./smooth";
+import { smoothPath } from "./smooth";
 
 const CELL = 100;
 export const SHEET_BASE = 64;
@@ -46,7 +46,7 @@ export function Sheet({
   const rows = project.grid.rows;
   const ballPath = useMemo(() => buildBallPath(route), [route]);
   const ballPoint =
-    playback && (playback.level === undefined || playback.level === level)
+    playback && ballPath.points.length > 0 && (playback.level === undefined || playback.level === level)
       ? positionAt(ballPath, playback.t)
       : null;
   const atLevel = project.placements.filter((p) => p.cell.level === level);
@@ -70,7 +70,7 @@ export function Sheet({
         aria-label={`Лист уровня ${level}`}
       >
         <defs>
-          <pattern id={`sheet-hatch-${level}`} patternUnits="userSpaceOnUse" width={6} height={6}>
+          <pattern id="hatch" patternUnits="userSpaceOnUse" width={6} height={6}>
             <path d="M 0 6 L 6 0" stroke="#9fc3e8" strokeWidth={1.2} />
           </pattern>
           <marker id={`sheet-arrow-${level}`} markerWidth={8} markerHeight={8} refX={6} refY={3} orient="auto">
@@ -140,7 +140,7 @@ export function Sheet({
           const points = segment.path.filter((p) => p.z >= level - 1.01 && p.z <= level + 0.01);
           if (points.length < 2) return null;
           const screenPoints = points.map((p) => ({ ...p, y: -p.y }));
-          const d = roundedRoute(screenPoints, CELL, 8);
+          const d = smoothPath(screenPoints, CELL);
           return (
             <path
               key={`route-${index}`}

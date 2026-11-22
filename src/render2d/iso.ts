@@ -10,7 +10,7 @@ export interface IsoFace {
 
 export interface IsoChannel {
   d: string;
-  kind: "groove" | "tunnel" | "drop";
+  kind: "groove" | "tunnel" | "drop" | "cover";
 }
 
 export interface IsoModel {
@@ -91,12 +91,15 @@ export function buildIsoModel(type: CubeTypeId, orientation: Orientation): IsoMo
   for (const groove of grooves.top) {
     channels.push({ d: line(groove.path), kind: "groove" });
   }
+  for (const groove of grooves.bottom) {
+    channels.push({ d: line(groove.path), kind: "cover" });
+  }
   for (const tunnel of spec.tunnels) {
     const oriented = orientChannel(tunnel, orientation);
     for (const port of oriented.ports) {
       const p = project(sidePoint(port.side, port.surface === "bottom" ? 0 : 0.5));
       channels.push({
-        d: `M ${p.x - 4} ${p.y} A 4 4 0 1 1 ${p.x + 4} ${p.y}`,
+        d: `M ${p.x - 4} ${p.y} A 4 4 0 1 0 ${p.x + 4} ${p.y} A 4 4 0 1 0 ${p.x - 4} ${p.y} Z`,
         kind: "tunnel",
       });
     }
@@ -106,7 +109,6 @@ export function buildIsoModel(type: CubeTypeId, orientation: Orientation): IsoMo
   if (spec.drop) {
     const p = project({ x: 0.5, y: 0.5, z: 1 });
     drop = { cx: p.x, cy: p.y };
-    channels.push({ d: `M ${p.x - 5} ${p.y} A 5 5 0 1 1 ${p.x + 5} ${p.y}`, kind: "drop" });
   }
 
   return {
