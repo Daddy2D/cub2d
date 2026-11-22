@@ -9,6 +9,8 @@ describe("print layout", () => {
     expect(chooseForm(makeProject([]))).toBe(1);
     expect(chooseForm(makeProject([], { grid: { cols: 11, rows: 15 } }))).toBe(2);
     expect(chooseForm(makeProject([], { grid: { cols: 5, rows: 8 } }))).toBe(4);
+    expect(chooseForm(makeProject([], { grid: { cols: 5, rows: 15 } }))).toBe(2);
+    expect(chooseForm(makeProject([], { grid: { cols: 8, rows: 8 } }))).toBe(1);
   });
   it("packs two levels per form-1 page and paginates", () => {
     const p = makeProject([

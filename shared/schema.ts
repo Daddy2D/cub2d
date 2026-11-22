@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-export const GridSchema = z.union([
-  z.object({ cols: z.literal(11), rows: z.union([z.literal(8), z.literal(15)]) }),
-  z.object({ cols: z.literal(5), rows: z.literal(8) }),
-]);
+export const GridSchema = z.object({
+  cols: z.number().int().min(3).max(11),
+  rows: z.number().int().min(3).max(15),
+});
 
 export const CubeTypeSchema = z.union([
   z.literal(1),

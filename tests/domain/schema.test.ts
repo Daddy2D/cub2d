@@ -17,8 +17,11 @@ describe("ProjectSchema", () => {
     const bad = { ...base, placements: [{ id: "a", type: 2, cell: { col: 12, row: 1, level: 1 }, rotation: 0, flipped: false }] };
     expect(ProjectSchema.safeParse(bad).success).toBe(false);
   });
-  it("rejects a 5×15 grid", () => {
-    expect(ProjectSchema.safeParse({ ...base, grid: { cols: 5, rows: 15 } }).success).toBe(false);
+  it("accepts a 5×15 grid", () => {
+    expect(ProjectSchema.safeParse({ ...base, grid: { cols: 5, rows: 15 } }).success).toBe(true);
+  });
+  it("rejects a 2×15 grid", () => {
+    expect(ProjectSchema.safeParse({ ...base, grid: { cols: 2, rows: 15 } }).success).toBe(false);
   });
   it("rejects duplicate placement ids", () => {
     const p = { id: "a", type: 2, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false };

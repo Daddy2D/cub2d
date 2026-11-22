@@ -51,9 +51,9 @@ const FORM_SLOTS: Record<FormId, Array<{ cols: number; rows: number }>> = {
 };
 
 export function chooseForm(project: Project): FormId {
-  if (project.grid.cols === 5) return 4;
-  if (project.grid.rows === 15) return 2;
-  return 1;
+  if (project.grid.cols <= 5 && project.grid.rows <= 8) return 4;
+  if (project.grid.cols <= 11 && project.grid.rows <= 8) return 1;
+  return 2;
 }
 
 export function levelBounds(project: Project, level: number): Bounds {
