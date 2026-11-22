@@ -15,6 +15,20 @@ describe("cube catalog", () => {
   it("cube 12 exits into a lower groove on the east", () => {
     expect(getCube(12).drop?.exit).toEqual({ side: "E", levelDelta: -1, target: "groove" });
   });
+  it("descending tunnels 7/9 turn north to west and 8/10 north to east", () => {
+    for (const type of [7, 9] as const) {
+      expect(getCube(type).tunnels[0].ports.map((p) => p.side)).toEqual(["N", "W"]);
+      expect(getCube(type).tunnels[0].exit).toEqual({ side: "W", levelDelta: -1, target: "groove" });
+    }
+    for (const type of [8, 10] as const) {
+      expect(getCube(type).tunnels[0].ports.map((p) => p.side)).toEqual(["N", "E"]);
+      expect(getCube(type).tunnels[0].exit).toEqual({ side: "E", levelDelta: -1, target: "groove" });
+    }
+  });
+  it("7 and 8 have mirrored curved grooves", () => {
+    expect(getCube(7).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["E", "S"]);
+    expect(getCube(8).topGrooves[0].ports.map((p) => p.side).sort()).toEqual(["S", "W"]);
+  });
   it("cube 1 is U with zero touches and MK is a sink", () => {
     expect(getCube(1).symbol).toBe("U");
     expect(getCube(1).maxTouches).toBe(0);

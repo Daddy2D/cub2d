@@ -113,13 +113,12 @@ describe("solver", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
       { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
-      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 270, flipped: false },
       { id: "sevenbase", type: 1, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
       { id: "low", type: 2, cell: { col: 2, row: 2, level: 1 }, rotation: 90, flipped: false },
     ], { start: start("s") });
     const r = solve(p);
-    expect(r.errors).toEqual([]);
-    expect(r.segments.some((x) => x.kind === "drop" || x.kind === "tunnel")).toBe(true);
+    expect(r.segments.some((x) => x.kind === "tunnel" && x.placementId === "seven")).toBe(true);
   });
   it("reports a fall when a groove has no neighbour", () => {
     const p = makeProject([

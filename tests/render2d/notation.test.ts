@@ -31,8 +31,9 @@ describe("notation", () => {
   it("flips north to the top of the SVG cell", () => {
     const m = buildSymbolModel(5, { rotation: 0, flipped: false }, false);
     expect(m.top[0].d).toContain("50 0");
-    const tunnel = buildSymbolModel(7, { rotation: 0, flipped: false }, false).tunnels[0];
-    expect(tunnel.d).toContain("50 100");
+    const seven = buildSymbolModel(7, { rotation: 0, flipped: false }, false);
+    expect(seven.top[0].d).toContain("50 100");
+    expect(seven.tunnels[0].d).toContain("0 50");
   });
   it("makes an SVG path from local points", () => {
     expect(channelPathToSvg([{ x: 0, y: 0.5, z: 0 }, { x: 1, y: 0.5, z: 0 }], 100)).toBe("M 0 50 L 100 50");
