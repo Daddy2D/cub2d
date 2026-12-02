@@ -26,6 +26,16 @@ describe("evaluate", () => {
     expect(e.route.finish?.kind).toBe("surface");
     expect(e.errors).toEqual([]);
   });
+  it("marks a 12 roll-out onto the surface as working", () => {
+    const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "base", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("working");
+    expect(e.route.finish?.kind).toBe("surface");
+    expect(e.errors).toEqual([]);
+  });
   it("marks a level-2 tunnel without continuation as a fall", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },

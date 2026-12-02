@@ -120,8 +120,16 @@ describe("solver", () => {
     const r = solve(p);
     expect(r.segments.some((x) => x.kind === "tunnel" && x.placementId === "seven")).toBe(true);
   });
-  it("reports a fall after a level-2 tunnel with no continuation", () => {
+  it("12 rolls out onto the surface when the lower cell is empty", () => {
     const p = makeProject([
+      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "base", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.finish).toEqual({ kind: "surface", cell: { col: 2, row: 1, level: 1 } });
+  });
+  it("reports a fall after a level-2 tunnel with no continuation", () => {    const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
       { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
       { id: "n", type: 2, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },
@@ -137,13 +145,6 @@ describe("solver", () => {
     ], { start: start("s") });
     const r = solve(p);
     expect(r.finish).toBeNull();
-    expect(r.errors[0].code).toBe("fall");
-  });
-  it("reports a fall when a groove has no neighbour", () => {
-    const p = makeProject([
-      { id: "s", type: 12, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
-    ], { start: start("s") });
-    const r = solve(p);
     expect(r.errors[0].code).toBe("fall");
   });
   it("reports a missing start", () => {
