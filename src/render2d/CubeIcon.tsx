@@ -1,4 +1,5 @@
 import type { CubeTypeId } from "../../shared/schema";
+import { getCube } from "../domain/catalog";
 import type { Orientation } from "../domain/types";
 import { buildIsoModel } from "./iso";
 
@@ -18,6 +19,17 @@ const tones = {
   right: "#c7a876",
 };
 
+// The printed sheet uses the physical orientation; the small panel drawings
+// show the mirror pair (5↔6, 7↔8, 9↔10) that teachers expect in the palette.
+const ICON_TYPE: Partial<Record<CubeTypeId, CubeTypeId>> = {
+  5: 6,
+  6: 5,
+  7: 8,
+  8: 7,
+  9: 10,
+  10: 9,
+};
+
 export function CubeIcon({
   type,
   orientation = { rotation: 0, flipped: false },
@@ -27,7 +39,8 @@ export function CubeIcon({
   onClick,
   title,
 }: CubeIconProps) {
-  const model = buildIsoModel(type, orientation);
+  const model = buildIsoModel(ICON_TYPE[type] ?? type, orientation);
+  const symbol = getCube(type).symbol;
   const label =
     title ??
     `Кубик ${type === "MK" ? "MK" : type}${count !== undefined ? `, осталось ${count}` : ""}`;
@@ -113,7 +126,7 @@ export function CubeIcon({
         )
       ) : null}
       <text x={92} y={14} textAnchor="end" fontSize={13} fontWeight={800} fill="#1f5fa8">
-        {model.symbol}
+        {symbol}
       </text>
       {count !== undefined ? (
         <g>

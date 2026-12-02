@@ -62,7 +62,7 @@ export function evaluate(project: Project): Evaluation {
     return true;
   });
 
-  const score = computeScore(project, route.touches);
+  const score = computeScore(project, route);
   return {
     route,
     errors: unique,

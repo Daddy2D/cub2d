@@ -333,10 +333,7 @@ export function solve(project: Project): RouteResult {
       continue;
     }
 
-    if (
-      (currentChannel.spec.kind === "groove" || currentChannel.spec.kind === "tunnel") &&
-      isEmpty(project, targetCell)
-    ) {
+    if (currentChannel.spec.kind === "groove" && isEmpty(project, targetCell)) {
       const dx = targetCell.col - placement.cell.col;
       const dy = -(targetCell.row - placement.cell.row);
       const end = {

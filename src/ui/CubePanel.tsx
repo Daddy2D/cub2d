@@ -92,6 +92,7 @@ export function CubePanel({
 
       <div className="panel-check">
         <strong>{evaluation.status === "working" ? "Работает" : "Не работает"}</strong>
+        <span>Кубиков: {evaluation.score.cubes}</span>
         <span>Касания: {evaluation.score.touches}</span>
       </div>
     </aside>
