@@ -129,7 +129,18 @@ describe("solver", () => {
     expect(r.errors).toEqual([]);
     expect(r.finish).toEqual({ kind: "surface", cell: { col: 2, row: 1, level: 1 } });
   });
-  it("reports a fall after a level-2 tunnel with no continuation", () => {    const p = makeProject([
+  it("rolls 7 out onto the surface when its descending tunnel has no lower cube", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 90, flipped: false },
+      { id: "sevenbase", type: 1, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const r = solve(p);
+    expect(r.errors).toEqual([]);
+    expect(r.finish).toEqual({ kind: "surface", cell: { col: 2, row: 2, level: 1 } });
+  });
+  it("reports a fall after a straight tunnel with no continuation", () => {    const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
       { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
       { id: "n", type: 2, cell: { col: 2, row: 1, level: 2 }, rotation: 0, flipped: false },

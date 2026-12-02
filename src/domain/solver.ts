@@ -333,12 +333,12 @@ export function solve(project: Project): RouteResult {
       continue;
     }
 
-    const smoothDropToSurface =
-      currentChannel.spec.kind === "drop" &&
+    const smoothExit =
       currentChannel.spec.exit?.levelDelta === -1 &&
+      (currentChannel.spec.kind === "drop" || currentChannel.spec.kind === "tunnel") &&
       targetCell.level >= 1;
 
-    if ((currentChannel.spec.kind === "groove" || smoothDropToSurface) && isEmpty(project, targetCell)) {
+    if ((currentChannel.spec.kind === "groove" || smoothExit) && isEmpty(project, targetCell)) {
       const dx = targetCell.col - placement.cell.col;
       const dy = -(targetCell.row - placement.cell.row);
       const end = {

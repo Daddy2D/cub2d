@@ -36,6 +36,18 @@ describe("evaluate", () => {
     expect(e.route.finish?.kind).toBe("surface");
     expect(e.errors).toEqual([]);
   });
+  it("marks a descending tunnel roll-out from 7 as working", () => {
+    const p = makeProject([
+      { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
+      { id: "sbase", type: 1, cell: { col: 1, row: 1, level: 1 }, rotation: 0, flipped: false },
+      { id: "seven", type: 7, cell: { col: 2, row: 1, level: 2 }, rotation: 90, flipped: false },
+      { id: "sevenbase", type: 1, cell: { col: 2, row: 1, level: 1 }, rotation: 0, flipped: false },
+    ], { start: start("s") });
+    const e = evaluate(p);
+    expect(e.status).toBe("working");
+    expect(e.route.finish?.kind).toBe("surface");
+    expect(e.errors).toEqual([]);
+  });
   it("marks a level-2 tunnel without continuation as a fall", () => {
     const p = makeProject([
       { id: "s", type: 11, cell: { col: 1, row: 1, level: 2 }, rotation: 0, flipped: false },
