@@ -50,3 +50,9 @@ npm run package:server
 - В браузере: IndexedDB `cuboro`.
 - На сервере: `cuboro.sqlite` рядом с `start.cmd`.
 - Резервная копия: экспорт `.cuboro.json` или копия SQLite при остановленном сервере.
+
+<!-- board-links -->
+## Связи
+
+- Заметки: [Разработка игры с ИИ](../../Obshuha/ai-game-dev-tips.md)
+- Инструменты: [open-design-assets](../../tools/open-design-assets)
