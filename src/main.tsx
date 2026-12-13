@@ -3,6 +3,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
+import { migrateLegacyStorage } from "./storage/legacyMigration";
+
+migrateLegacyStorage();
 
 const updateSW = registerSW({
   immediate: true,

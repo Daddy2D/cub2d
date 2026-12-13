@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { Project, ProjectSummary } from "../../shared/schema";
+import { migrateLegacyDb } from "./legacyMigration";
 import { createMemoryDb } from "./memoryDb";
 
 export type { ProjectSummary } from "../../shared/schema";
@@ -18,13 +19,13 @@ interface Cub2DDB extends DBSchema {
 
 export type Cub2DDatabase = IDBPDatabase<Cub2DDB>;
 
-export function openDb(name = "cub2d"): Promise<Cub2DDatabase> {
+export async function openDb(name = "cub2d"): Promise<Cub2DDatabase> {
   // На локальном файле IndexedDB недоступна, и приложение работает из памяти.
   if (typeof location !== "undefined" && location.protocol === "file:") {
-    return Promise.resolve(createMemoryDb());
+    return createMemoryDb();
   }
 
-  return openDB<Cub2DDB>(name, 1, {
+  const db = await openDB<Cub2DDB>(name, 1, {
     upgrade(db) {
       const projects = db.createObjectStore("projects", { keyPath: "id" });
       projects.createIndex("by-updated", "updatedAt");
@@ -34,4 +35,8 @@ export function openDb(name = "cub2d"): Promise<Cub2DDatabase> {
       db.createObjectStore("meta");
     },
   });
+  await migrateLegacyDb(db).catch(() => {
+    // A broken legacy database must not block the editor.
+  });
+  return db;
 }

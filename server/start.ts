@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { buildServer } from "./index";
+import { migrateLegacySqlite } from "./legacyDb";
 
 async function main(): Promise<void> {
   const port = Number(process.env.PORT ?? 8080);
@@ -16,8 +17,10 @@ async function main(): Promise<void> {
       writeFileSync(secretFile, jwtSecret, { mode: 0o600 });
     }
   }
+  const dbPath = process.env.DB_PATH ?? "cub2d.sqlite";
+  migrateLegacySqlite(dbPath);
   const app = await buildServer({
-    dbPath: process.env.DB_PATH ?? "cub2d.sqlite",
+    dbPath,
     appDist: process.env.APP_DIST ?? "dist",
     jwtSecret,
   });
