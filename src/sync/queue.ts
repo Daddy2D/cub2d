@@ -14,7 +14,7 @@ export interface FlushResult {
   conflictRevision?: number;
 }
 
-const STORAGE_KEY = "cuboro-sync-queue";
+const STORAGE_KEY = "cub2d-sync-queue";
 
 export class SyncQueue {
   private items: QueueItem[];

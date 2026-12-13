@@ -35,8 +35,9 @@ interface SavedSession {
 
 const standalone = import.meta.env.VITE_STANDALONE === "1";
 
-const loadSession = (): SavedSession | null => {  try {
-    const raw = sessionStorage.getItem("cuboro-session");
+const loadSession = (): SavedSession | null => {
+  try {
+    const raw = sessionStorage.getItem("cub2d-session");
     return raw ? (JSON.parse(raw) as SavedSession) : null;
   } catch {
     return null;
@@ -45,8 +46,8 @@ const loadSession = (): SavedSession | null => {  try {
 
 const saveSession = (session: SavedSession | null): void => {
   try {
-    if (session) sessionStorage.setItem("cuboro-session", JSON.stringify(session));
-    else sessionStorage.removeItem("cuboro-session");
+    if (session) sessionStorage.setItem("cub2d-session", JSON.stringify(session));
+    else sessionStorage.removeItem("cub2d-session");
   } catch {
     // Session storage may be unavailable.
   }
@@ -62,7 +63,7 @@ export default function App() {
   const repoRef = useRef<ProjectRepo | null>(null);
   const archiveInputRef = useRef<HTMLInputElement | null>(null);
   const queue = useMemo(
-    () => new SyncQueue(session ? `cuboro-sync-queue:${session.projectId}` : undefined),
+    () => new SyncQueue(session ? `cub2d-sync-queue:${session.projectId}` : undefined),
     [session?.projectId],
   );
   const client = useMemo(() => createSyncClient(window.location.origin), []);
@@ -135,7 +136,7 @@ export default function App() {
       (item): item is Project => Boolean(item),
     );
     if (all.length === 0) return;
-    download(exportWorks(all), `cuboro-works-${today()}.json`);
+    download(exportWorks(all), `cub2d-works-${today()}.json`);
   };
 
   const importArchive = async (file: File | undefined) => {
@@ -192,7 +193,7 @@ export default function App() {
 
   return (
     <main className="welcome">
-      <h1>CUBORO</h1>
+      <h1>Cub2D</h1>
       <p className="muted">Схема, проверка маршрута, счёт и печать на уроках.</p>
       <NewProjectForm
         onCreate={(created) => {

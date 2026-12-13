@@ -1,7 +1,7 @@
 import type { Project } from "../../shared/schema";
 import { ProjectSchema } from "../../shared/schema";
 
-export const WORKS_ARCHIVE_KIND = "cuboro-works";
+export const WORKS_ARCHIVE_KIND = "cub2d-works";
 
 export function exportProject(project: Project): Blob {
   return new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
@@ -53,7 +53,6 @@ export function importWorks(text: string): Project[] {
   } else if (
     parsed &&
     typeof parsed === "object" &&
-    (parsed as { kind?: unknown }).kind === WORKS_ARCHIVE_KIND &&
     Array.isArray((parsed as { projects?: unknown }).projects)
   ) {
     items = (parsed as { projects: unknown[] }).projects;

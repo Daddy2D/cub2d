@@ -1,15 +1,15 @@
 #!/bin/sh
-# Запускает локальный офлайн-сервер CUBORO и открывает браузер.
+# Запускает локальный офлайн-сервер Cub2D и открывает браузер.
 set -eu
 
 cd "$(dirname "$0")"
 URL="http://127.0.0.1:8080/"
-HEALTH="${URL}__cuboro_health"
+HEALTH="${URL}__cub2d_health"
 
 fail() {
   echo "$1" >&2
   if command -v zenity >/dev/null 2>&1; then
-    zenity --error --title="CUBORO" --text="$1" 2>/dev/null || true
+    zenity --error --title="Cub2D" --text="$1" 2>/dev/null || true
   elif command -v xmessage >/dev/null 2>&1; then
     xmessage -center "$1" 2>/dev/null || true
   fi
@@ -37,7 +37,7 @@ if is_up; then
   exit 0
 fi
 
-OPEN=1 nohup "$PY" serve.py dist >>cuboro.log 2>&1 &
+OPEN=1 nohup "$PY" serve.py dist >>cub2d.log 2>&1 &
 
 i=0
 while [ "$i" -lt 40 ]; do
@@ -48,4 +48,4 @@ while [ "$i" -lt 40 ]; do
   sleep 0.25
 done
 
-fail "Сервер CUBORO не запустился. Проверьте cuboro.log в папке программы."
+fail "Сервер Cub2D не запустился. Проверьте cub2d.log в папке программы."

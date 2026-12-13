@@ -1,7 +1,7 @@
 {
-  "name": "echoescape",
+  "name": "cub2d",
   "version": "1.0.0",
-  "description": "",
+  "description": "Cub2D — офлайн-редактор схем для деревянных конструкторов.",
   "main": "index.js",
   "directories": {
     "doc": "docs"

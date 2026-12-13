@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local static server for the standalone CUBORO build.
+"""Local static server for the standalone Cub2D build.
 
 Listens on 127.0.0.1 only, so the app is available on this laptop without a
 network. The port must stay fixed: browser data is tied to the origin.
@@ -35,7 +35,7 @@ MIME = {
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = "CUBORO/1.0"
+    server_version = "Cub2D/1.0"
 
     def log_message(self, fmt, *args):
         pass
@@ -61,7 +61,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def _serve(self, head=False):
         path = unquote(urlparse(self.path).path)
-        if path == "/__cuboro_health":
+        if path == "/__cub2d_health":
             self._send(b"ok", "text/plain; charset=utf-8", "no-store", head)
             return
 
@@ -106,10 +106,10 @@ def main():
         httpd = Server((HOST, PORT), Handler)
     except OSError as error:
         print("Не удалось занять %s: %s" % (URL, error), file=sys.stderr)
-        print("Закройте другую копию CUBORO или освободите порт %d." % PORT, file=sys.stderr)
+        print("Закройте другую копию Cub2D или освободите порт %d." % PORT, file=sys.stderr)
         return 1
 
-    print("CUBORO: %s" % URL)
+    print("Cub2D: %s" % URL)
     if os.environ.get("OPEN", "1") != "0":
         threading.Timer(0.4, lambda: webbrowser.open(URL)).start()
     try:

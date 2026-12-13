@@ -1,5 +1,5 @@
 import type { Project } from "../../shared/schema";
-import type { CuboroDatabase, ProjectSummary } from "./db";
+import type { Cub2DDatabase, ProjectSummary } from "./db";
 
 export interface ProjectRepo {
   list(): Promise<ProjectSummary[]>;
@@ -8,7 +8,7 @@ export interface ProjectRepo {
   delete(id: string): Promise<void>;
 }
 
-export function createProjectRepo(db: CuboroDatabase): ProjectRepo {
+export function createProjectRepo(db: Cub2DDatabase): ProjectRepo {
   return {
     async list() {
       const projects = await db.getAll("projects");

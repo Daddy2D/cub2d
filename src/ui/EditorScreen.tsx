@@ -6,7 +6,7 @@ import { usage as inventoryUsage } from "../domain/inventory";
 import { startSideFor } from "../domain/orientation";
 import { chooseForm, type PrintOptions } from "../print/layout";
 import { PrintView } from "../print/PrintView";
-import { CuboroScene } from "../render3d/CuboroScene";
+import { Cub2DScene } from "../render3d/Cub2DScene";
 import { exportProject, importProject } from "../storage/exportImport";
 import type { SyncClient } from "../sync/client";
 import type { SyncQueue } from "../sync/queue";
@@ -34,7 +34,7 @@ const placementAt = (placements: Placement[], cell: Cell): Placement | undefined
 
 const loadViewMode = (): "stacked" | "side" => {
   try {
-    return localStorage.getItem("cuboro-view") === "side" ? "side" : "stacked";
+    return localStorage.getItem("cub2d-view") === "side" ? "side" : "stacked";
   } catch {
     return "stacked";
   }
@@ -42,7 +42,7 @@ const loadViewMode = (): "stacked" | "side" => {
 
 const loadZoom = (): number => {
   try {
-    return Number(localStorage.getItem("cuboro-zoom")) || 1;
+    return Number(localStorage.getItem("cub2d-zoom")) || 1;
   } catch {
     return 1;
   }
@@ -65,7 +65,7 @@ export function EditorScreen({ initialProject, save, sync, onExit }: EditorScree
   const [webglError, setWebglError] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [importError, setImportError] = useState<string | null>(null);
-  const sceneRef = useRef<CuboroScene | null>(null);
+  const sceneRef = useRef<Cub2DScene | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const queuedSignatureRef = useRef<string | null>(null);
@@ -77,7 +77,7 @@ export function EditorScreen({ initialProject, save, sync, onExit }: EditorScree
 
   useEffect(() => {
     if (view !== "3d" || !canvasRef.current) return;
-    const scene = new CuboroScene(canvasRef.current, state.project, evaluation.route);
+    const scene = new Cub2DScene(canvasRef.current, state.project, evaluation.route);
     sceneRef.current = scene;
     setWebglError(!scene.available);
     return () => {
@@ -90,8 +90,8 @@ export function EditorScreen({ initialProject, save, sync, onExit }: EditorScree
 
   useEffect(() => {
     try {
-      localStorage.setItem("cuboro-view", viewMode);
-      localStorage.setItem("cuboro-zoom", String(zoom));
+      localStorage.setItem("cub2d-view", viewMode);
+      localStorage.setItem("cub2d-zoom", String(zoom));
     } catch {
       // Storage may be unavailable; the editor still works.
     }
@@ -184,7 +184,7 @@ export function EditorScreen({ initialProject, save, sync, onExit }: EditorScree
     const url = URL.createObjectURL(exportProject(state.project));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `cuboro-${state.project.title || "project"}.cuboro.json`;
+    anchor.download = `cub2d-${state.project.title || "project"}.cub2d.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   };

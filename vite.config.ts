@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "CUBORO",
-        short_name: "CUBORO",
+        name: "Cub2D",
+        short_name: "Cub2D",
         lang: "ru",
         start_url: "/",
         display: "standalone",

@@ -1,15 +1,15 @@
-# CUBORO Draw UI v1.1 Implementation Plan
+# Cub2D Draw UI v1.1 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Rebuild the CUBORO editor around a Draw-like sheet: compact levels, isometric cube picker, smooth channels, 2D ball animation, zoom, resizable sheet, stacked/side-by-side views.
+**Goal:** Rebuild the Cub2D editor around a Draw-like sheet: compact levels, isometric cube picker, smooth channels, 2D ball animation, zoom, resizable sheet, stacked/side-by-side views.
 
 **Architecture:** Keep the v1 domain, solver, score, print, 3D, PWA and LAN server. Add a sheet-oriented presentation layer and a few pure helpers: widened grid/resize preview, isometric icon model, smooth path/label layout, sheet workspace, playback. The project JSON remains the single source of truth.
 
 **Tech Stack:** Existing React + TypeScript + Vite, SVG, Three.js, Vitest, Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-11-22-cuboro-draw-ui-design.md`  
-**Base spec:** `docs/superpowers/specs/2026-11-22-cuboro-browser-design.md`
+**Spec:** `docs/superpowers/specs/2026-11-22-cub2d-draw-ui-design.md`  
+**Base spec:** `docs/superpowers/specs/2026-11-22-cub2d-browser-design.md`
 
 ## Global Constraints
 
@@ -17,7 +17,7 @@
 - Default sheet: 8×8. Presets: 6×6, 8×8, 11×8, 11×15; custom 3..11 × 3..15.
 - Screen zoom is 50–200%; print cells stay 11 mm and are unaffected by screen zoom.
 - Resize is a pending preview: the project keeps the old grid until every cube fits; cubes are never deleted automatically; autosave/export/sync only see valid projects.
-- Isometric cube icons are procedural from `CubeSpec`; no Cuboro Draw assets.
+- Isometric cube icons are procedural from `CubeSpec`; no Cub2D Draw assets.
 - Route stays automatic; no freehand route drawing.
 - Channels, routes and labels use smooth curves and explicit layers; no double strokes, no label/route overlap.
 - 2D playback uses the same `RouteResult`; 3D and server behavior stay compatible.
@@ -468,7 +468,7 @@ Renders the view toggle, zoom slider/`По ширине`, and either one `Sheet`
 
 - [ ] **Step 6: Integrate into `EditorScreen`**
 
-Replace `LevelCanvas` usage with `Workspace`, keeping existing state/dispatch. Add UI state `viewMode: "stacked" | "side"` and `zoom: number` (default 1). Persist them in `localStorage` under `cuboro-view`. Keep selection/level across mode changes. Remove the permanent `Palette`/`Inspector` columns in a later task; for now leave them and let the workspace fill the center.
+Replace `LevelCanvas` usage with `Workspace`, keeping existing state/dispatch. Add UI state `viewMode: "stacked" | "side"` and `zoom: number` (default 1). Persist them in `localStorage` under `cub2d-view`. Keep selection/level across mode changes. Remove the permanent `Palette`/`Inspector` columns in a later task; for now leave them and let the workspace fill the center.
 
 - [ ] **Step 7: Run tests and commit**
 

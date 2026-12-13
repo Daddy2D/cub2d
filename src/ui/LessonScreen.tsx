@@ -17,7 +17,7 @@ interface SavedTeacher {
 
 const loadTeacher = (): SavedTeacher | null => {
   try {
-    const raw = sessionStorage.getItem("cuboro-teacher");
+    const raw = sessionStorage.getItem("cub2d-teacher");
     return raw ? (JSON.parse(raw) as SavedTeacher) : null;
   } catch {
     return null;
@@ -26,8 +26,8 @@ const loadTeacher = (): SavedTeacher | null => {
 
 const saveTeacher = (value: SavedTeacher | null): void => {
   try {
-    if (value) sessionStorage.setItem("cuboro-teacher", JSON.stringify(value));
-    else sessionStorage.removeItem("cuboro-teacher");
+    if (value) sessionStorage.setItem("cub2d-teacher", JSON.stringify(value));
+    else sessionStorage.removeItem("cub2d-teacher");
   } catch {
     // ignore unavailable session storage
   }
@@ -147,7 +147,7 @@ export function LessonScreen({ client, onJoined, onOpenProject }: LessonScreenPr
 
   return (
     <main className="lesson-screen">
-      <h1>CUBORO · урок</h1>
+      <h1>Cub2D · урок</h1>
       <div className="lesson-tabs">
         <button type="button" className={tab === "student" ? "active" : ""} onClick={() => setTab("student")}>
           Ученик

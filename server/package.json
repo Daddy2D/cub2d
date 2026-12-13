@@ -1,5 +1,5 @@
 {
-  "name": "cuboro-server",
+  "name": "cub2d-server",
   "private": true,
   "type": "module",
   "version": "1.0.0"

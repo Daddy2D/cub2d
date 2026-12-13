@@ -18,7 +18,7 @@ const disposeObject = (object: THREE.Object3D): void => {
   });
 };
 
-export class CuboroScene {
+export class Cub2DScene {
   readonly available: boolean;
   private renderer: THREE.WebGLRenderer | null = null;
   private scene = new THREE.Scene();

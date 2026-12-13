@@ -4,7 +4,7 @@ import { createMemoryDb } from "./memoryDb";
 
 export type { ProjectSummary } from "../../shared/schema";
 
-interface CuboroDB extends DBSchema {
+interface Cub2DDB extends DBSchema {
   projects: {
     key: string;
     value: Project;
@@ -16,15 +16,15 @@ interface CuboroDB extends DBSchema {
   meta: { key: string; value: unknown };
 }
 
-export type CuboroDatabase = IDBPDatabase<CuboroDB>;
+export type Cub2DDatabase = IDBPDatabase<Cub2DDB>;
 
-export function openDb(name = "cuboro"): Promise<CuboroDatabase> {
+export function openDb(name = "cub2d"): Promise<Cub2DDatabase> {
   // На локальном файле IndexedDB недоступна, и приложение работает из памяти.
   if (typeof location !== "undefined" && location.protocol === "file:") {
     return Promise.resolve(createMemoryDb());
   }
 
-  return openDB<CuboroDB>(name, 1, {
+  return openDB<Cub2DDB>(name, 1, {
     upgrade(db) {
       const projects = db.createObjectStore("projects", { keyPath: "id" });
       projects.createIndex("by-updated", "updatedAt");

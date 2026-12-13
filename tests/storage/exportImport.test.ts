@@ -22,7 +22,12 @@ describe("export/import", () => {
     const p = makeProject([], { title: "One" });
     expect(importWorks(JSON.stringify(p))[0].id).toBe(p.id);
   });
+  it("imports an archive with an unknown kind", () => {
+    const p = makeProject([], { title: "Legacy" });
+    const text = JSON.stringify({ kind: "legacy-works", projects: [p] });
+    expect(importWorks(text)[0].id).toBe(p.id);
+  });
   it("rejects an empty archive", () => {
-    expect(() => importWorks(JSON.stringify({ kind: "cuboro-works", projects: [] }))).toThrow(/работ/i);
+    expect(() => importWorks(JSON.stringify({ kind: "cub2d-works", projects: [] }))).toThrow(/работ/i);
   });
 });

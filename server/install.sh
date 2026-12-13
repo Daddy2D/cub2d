@@ -1,5 +1,5 @@
 #!/bin/sh
-# Один раз подготавливает права и ярлык CUBORO.
+# Один раз подготавливает права и ярлык Cub2D.
 set -eu
 
 DIR=$(cd "$(dirname "$0")" && pwd)
@@ -7,8 +7,8 @@ chmod +x "$DIR/start.sh" "$DIR/serve.py" "$DIR/check.sh"
 
 ENTRY="[Desktop Entry]
 Type=Application
-Name=CUBORO
-Comment=Офлайн-редактор CUBORO
+Name=Cub2D
+Comment=Офлайн-редактор Cub2D
 Exec=\"$DIR/start.sh\"
 Icon=applications-education
 Terminal=false
@@ -24,17 +24,17 @@ if [ -z "$DESKTOP" ] || [ "$DESKTOP" = "$HOME" ]; then
 fi
 
 if [ -d "$DESKTOP" ]; then
-  printf '%s' "$ENTRY" >"$DESKTOP/CUBORO.desktop"
-  chmod +x "$DESKTOP/CUBORO.desktop"
+  printf '%s' "$ENTRY" >"$DESKTOP/Cub2D.desktop"
+  chmod +x "$DESKTOP/Cub2D.desktop"
   if command -v gio >/dev/null 2>&1; then
-    gio set "$DESKTOP/CUBORO.desktop" metadata::trusted true >/dev/null 2>&1 || true
+    gio set "$DESKTOP/Cub2D.desktop" metadata::trusted true >/dev/null 2>&1 || true
   fi
-  echo "Ярлык на рабочем столе: $DESKTOP/CUBORO.desktop"
+  echo "Ярлык на рабочем столе: $DESKTOP/Cub2D.desktop"
 fi
 
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$APPS"
-printf '%s' "$ENTRY" >"$APPS/cuboro.desktop"
-chmod +x "$APPS/cuboro.desktop"
-echo "Пункт меню: $APPS/cuboro.desktop"
+printf '%s' "$ENTRY" >"$APPS/cub2d.desktop"
+chmod +x "$APPS/cub2d.desktop"
+echo "Пункт меню: $APPS/cub2d.desktop"
 echo "Готово. Запуск: $DIR/start.sh"

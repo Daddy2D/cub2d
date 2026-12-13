@@ -21,7 +21,7 @@ test("exports all works and imports the archive into a clean browser", async ({ 
   expect(path).not.toBeNull();
 
   const archive = JSON.parse(await readFile(path!, "utf8"));
-  expect(archive.kind).toBe("cuboro-works");
+  expect(archive.kind).toBe("cub2d-works");
   expect(archive.projects.map((project: { title: string }) => project.title).sort()).toEqual([
     "Работа A",
     "Работа B",

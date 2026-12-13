@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 
-const url = process.env.CUBORO_URL ?? "http://127.0.0.1:8090/";
+const url = process.env.CUB2D_URL ?? "http://127.0.0.1:8090/";
 const browser = await chromium.launch();
 const page = await browser.newPage();
 try {

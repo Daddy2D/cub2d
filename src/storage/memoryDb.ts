@@ -1,4 +1,4 @@
-import type { CuboroDatabase } from "./db";
+import type { Cub2DDatabase } from "./db";
 
 /**
  * Хранилище в памяти для режима `file://`.
@@ -10,7 +10,7 @@ import type { CuboroDatabase } from "./db";
  * Реализованы только те методы, которые использует приложение:
  * get, getAll, put, delete. Ключ берётся из поля `id`, как в keyPath у IndexedDB.
  */
-export function createMemoryDb(): CuboroDatabase {
+export function createMemoryDb(): Cub2DDatabase {
   const stores = new Map<string, Map<string, unknown>>();
 
   const store = (name: string): Map<string, unknown> => {
@@ -39,5 +39,5 @@ export function createMemoryDb(): CuboroDatabase {
     },
   };
 
-  return api as unknown as CuboroDatabase;
+  return api as unknown as Cub2DDatabase;
 }

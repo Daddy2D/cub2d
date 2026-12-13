@@ -17,12 +17,12 @@ async function main(): Promise<void> {
     }
   }
   const app = await buildServer({
-    dbPath: process.env.DB_PATH ?? "cuboro.sqlite",
+    dbPath: process.env.DB_PATH ?? "cub2d.sqlite",
     appDist: process.env.APP_DIST ?? "dist",
     jwtSecret,
   });
   await app.listen({ port, host });
-  console.log(`CUBORO server: http://localhost:${port}`);
+  console.log(`Cub2D server: http://localhost:${port}`);
   const addresses = Object.values(networkInterfaces())
     .flat()
     .filter((item) => item && item.family === "IPv4" && !item.internal)

@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $root "dist-standalone"
-$out = Join-Path $root "release\cuboro-linux"
+$out = Join-Path $root "release\cub2d-linux"
 
 if (-not (Test-Path $source)) {
   throw "Сначала выполните npm run build:standalone"
@@ -25,11 +25,11 @@ foreach ($name in @("start.sh", "install.sh", "check.sh", "serve.py")) {
   [System.IO.File]::WriteAllText($path, $text, [System.Text.UTF8Encoding]::new($false))
 }
 
-$archive = Join-Path $root "release\cuboro-linux.tar.gz"
+$archive = Join-Path $root "release\cub2d-linux.tar.gz"
 if (Test-Path $archive) { Remove-Item $archive -Force }
 python (Join-Path $root "scripts\make-linux-tar.py") $out $archive
 $hash = (python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" $archive).Trim()
-"$hash  cuboro-linux.tar.gz" | Set-Content -Path (Join-Path $root "release\cuboro-linux.sha256") -Encoding ascii
+"$hash  cub2d-linux.tar.gz" | Set-Content -Path (Join-Path $root "release\cub2d-linux.sha256") -Encoding ascii
 
 Write-Host "Linux package: $out"
 Write-Host "Archive: $archive"
