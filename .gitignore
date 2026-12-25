@@ -16,3 +16,4 @@ jwt-secret.txt
 __pycache__/
 dist-file/
 dist-html/
+.opencode/
